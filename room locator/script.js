@@ -327,7 +327,7 @@ function renderHome() {
         <h3>Campus Map</h3>
         <div class="map-preview">
           <div class="map-icon">🏫</div>
-          <strong>${buildings.length}buildings</strong>
+          <strong>${buildings.length} buildings</strong>
           <p class="muted">Browse buildings, floors, and rooms.</p>
         </div>
         <button class="btn primary full" id="goMap">Open Campus Map →</button>
