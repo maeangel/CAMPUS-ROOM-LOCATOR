@@ -47,6 +47,31 @@ const buildings = [
           { number: "209", name: "ROOM 209", status: "available"},
           { number: "210", name: "ROOM 210", status: "available"}
         ]
+      },
+      {
+        name: "Third Floor",
+        rooms: [
+          { number: "01", name: "MALE CR", status: "utility"},
+          { number: "02", name: "FEMALE CR", status: "utility"},
+          { number: "311", name: "ROOM 311", status: "available"},
+          { number: "310", name: "ROOM 310", status: "available"},
+          { number: "308", name: "ROOM 308", status: "available"},
+          { number: "306", name: "ROOM 306", status: "available"},
+          { number: "304", name: "ROOM 304", status: "available"},
+          { number: "302", name: "ROOM 302", status: "available"},
+          { number: "09", name: "COMPUTER LABORATORY ROOM 3", status: "available"},
+          { number: "10", name: "COMPUTER LABORATORY ROOM 2", status: "available"},
+          { number: "11", name: "FEMALE CR", status: "utility"},
+          { number: "12", name: "MALE CR", status: "utility"},
+          { number: "13", name: "COMPUTER LABORATORY ROOM 1", status: "available"},
+          { number: "301", name: "ROOM 301", status: "available"},
+          { number: "303", name: "ROOM 303", status: "available"},
+          { number: "305", name: "ROOM 305", status: "available"},
+          { number: "307", name: "ROOM 307", status: "available"},
+          { number: "18", name: "CONTROL ROOM", status: "utility"},
+          { number: "19", name: "SERVICE AREA", status: "utility"},
+          { number: "309", name: "MULTIMEDIA ROOM", status: "utility"}
+        ]
       }
     ]
   },
