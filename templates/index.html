@@ -13,11 +13,15 @@
 <!-- LOGIN -->
 <section id="auth" class="auth">
   <div class="auth-visual">
+
     <div class="visual-content">
-      <span class="eyebrow">CAVITE STATE UNIVERSITY · BACOOR</span>
-      <h1>Find your place.<br><em>Make every class count.</em></h1>
-      <p>One campus. Every room. Right where you need to be.</p>
+      <h1>Find your place.<br><em>Make every class count!</em></h1>
     </div>
+
+    <p class="visual-footer">
+      One campus. Every room. Right where you need to be.
+    </p>
+
   </div>
 
   <div class="auth-side">
@@ -31,17 +35,16 @@
       </div>
 
       <span class="eyebrow green">STUDENT & FACULTY PORTAL</span>
-      <h2>Welcome back.</h2>
       <p class="muted">Sign in to explore your campus.</p>
 
-      <form id="loginForm" action="/login" method="POST">
+      <form id="loginForm">
         <label for="email">Email Address</label>
-        <input id="email" type="email" name="email" required autocomplete="username"
+        <input id="email" type="email" required autocomplete="username"
           placeholder="Enter your email">
 
         <label for="password">Password</label>
         <div class="password-wrap">
-          <input id="password" type="password" name="password" required
+          <input id="password" type="password" required
             autocomplete="current-password" placeholder="Enter your password">
           <button id="togglePassword" type="button">Show</button>
         </div>
@@ -70,6 +73,64 @@
     </div>
   </div>
 </section>
+
+<!-- APPLICATION -->
+<div id="app" class="app hidden">
+  <header class="header">
+    <div class="header-left">
+      <button id="menuBtn" class="icon-button" aria-label="Toggle navigation"
+        aria-expanded="true">☰</button>
+      <div class="clock">
+        <strong id="liveClock">--:--</strong>
+        <small id="liveDate"></small>
+      </div>
+    </div>
+
+    <div class="header-brand">
+      <img src="cvsu logo.png" alt="CvSU background" onerror="this.style.display='none'">
+      <div><strong>CvSU</strong><small>CAMPUS ROOM LOCATOR</small></div>
+    </div>
+
+    <div class="header-right">
+      <span id="headerName"></span>
+      <button id="profileBtn" class="avatar" aria-label="User menu">👤</button>
+      <div id="profileMenu" class="profile-menu hidden">
+        <strong id="profileName"></strong>
+        <small id="profileRole"></small>
+        <button data-page="profile">My Profile</button>
+        <button id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <aside id="sidebar" class="sidebar">
+    <button class="nav active" data-page="home"><span>⌂</span> Home</button>
+    <button class="nav" data-page="schedule"><span>▦</span> My Schedule</button>
+    <button class="nav" data-page="map"><span>◇</span> Campus Map</button>
+    <button class="nav" data-page="professor" id="professorNav">
+      <span>♙</span> Professor Request
+    </button>
+    <button class="nav" data-page="help"><span>?</span> Help & Support</button>
+
+    <div class="side-bottom">
+      <strong>YOUR CAMPUS, SIMPLIFIED.</strong>
+      <p>Find rooms and navigate with confidence.</p>
+    </div>
+  </aside>
+
+  <div id="scrim" class="scrim hidden"></div>
+  <main id="content" class="content"></main>
+</div>
+
+<!-- SHARED POPUP -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"
+  aria-labelledby="modalTitle">
+  <div class="modal-panel">
+    <button id="closeModal" class="modal-close" aria-label="Close popup">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
 
 <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </body>

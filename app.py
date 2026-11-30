@@ -11,9 +11,9 @@ app.secret_key = 'cvsu_bacoor2026'
 #    connection.execute("PRAGMA foreign_keys = ON")
 #    return connection
 
-# @app.route("/")
-# def home():
-#    return render_template("index.html")
+@app.route("/")
+def home():
+    return render_template("index.html")
 
 # @app.route("/login", methods=['POST'])
 # def login():
@@ -28,7 +28,7 @@ app.secret_key = 'cvsu_bacoor2026'
 
 @app.route('/preview-student')
 def preview_student():
-    return render_template('student.html')
+    return render_template('professor.html')
 
 if __name__ == "__main__":
     app.run(debug=True)
