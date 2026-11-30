@@ -291,9 +291,9 @@ function closeModal() {
   modal.classList.add("hidden");
 }
 
-$("#closeModal").addEventListener("click", closeModal);
+$("#closeModal")?.addEventListener("click", closeModal);
 
-modal.addEventListener("click", (event) => {
+modal?.addEventListener("click", (event) => {
   if (event.target === modal) {
     closeModal();
   }
@@ -453,14 +453,14 @@ function showTerms() {
 
 }
 
-$("#termsLink").addEventListener("click", showTerms);
+$("#termsLink")?.addEventListener("click", showTerms);
 
 
 /* ==================================================
    LOGIN
 ================================================== */
 
-$("#consent").addEventListener("change", (event) => {
+$("#consent")?.addEventListener("change", (event) => {
 
   if (!event.target.checked) {
 
@@ -479,70 +479,21 @@ $("#consent").addEventListener("change", (event) => {
 });
 
 
-$("#loginForm").addEventListener("submit", (event) => {
+$("#loginForm")?.addEventListener("submit", (event) => {
 
-  event.preventDefault();
-
-  const email = $("#email").value.trim().toLowerCase();
-  const password = $("#password").value;
-  const error = $("#loginError");
+  // Only the terms are checked here.
+  // The real login (and the student/professor redirect) is done by Flask at /login.
 
   if (!termsAccepted) {
 
-    error.textContent =
+    event.preventDefault();
+
+    $("#loginError").textContent =
       "Please accept all Terms & Conditions first.";
 
     showTerms();
 
-    return;
-
   }
-
-  let role = "";
-  let name = "";
-
-  if (
-    email === "student@cvsu.edu" &&
-    password === "student123"
-  ) {
-
-    role = "Student";
-    name = "Student";
-
-  } else if (
-    email === "professor@cvsu.edu" &&
-    password === "prof123"
-  ) {
-
-    role = "Professor";
-    name = "Professor";
-
-  } else {
-
-    error.textContent =
-      "Incorrect email or password. Try the demo accounts.";
-
-    return;
-
-  }
-
-  currentUser = { email, name, role };
-
-  sessionStorage.setItem(
-    "currentUser",
-    JSON.stringify(currentUser)
-  );
-
-  error.textContent = "";
-
-  currentBuilding = 0;
-  currentFloor = 0;
-
-  showApplication();
-
-  renderPage(
-    role === "Professor" ? "professor" : "home"
-  );
 
 });
 
@@ -553,14 +504,14 @@ $("#loginForm").addEventListener("submit", (event) => {
 
 function showApplication() {
 
-  auth.classList.add("hidden");
+  auth?.classList.add("hidden");
   app.classList.remove("hidden");
 
   $("#headerName").textContent = currentUser.name;
   $("#profileName").textContent = currentUser.name;
   $("#profileRole").textContent = currentUser.role;
 
-  $("#professorNav").classList.toggle(
+  $("#professorNav")?.classList.toggle(
     "hidden",
     currentUser.role !== "Professor"
   );
@@ -574,7 +525,7 @@ function showApplication() {
    PASSWORD VISIBILITY
 ================================================== */
 
-$("#togglePassword").addEventListener("click", () => {
+$("#togglePassword")?.addEventListener("click", () => {
 
   const password = $("#password");
 
@@ -592,7 +543,7 @@ $("#togglePassword").addEventListener("click", () => {
    FORGOT PASSWORD
 ================================================== */
 
-$("#forgotLink").addEventListener("click", () => {
+$("#forgotLink")?.addEventListener("click", () => {
 
   modalBody.innerHTML = `
 
@@ -2443,7 +2394,7 @@ function renderProfile() {
    PROFILE MENU
 ================================================== */
 
-$("#profileBtn").addEventListener("click", () => {
+$("#profileBtn")?.addEventListener("click", () => {
 
   $("#profileMenu").classList.toggle("hidden");
 
@@ -2485,7 +2436,7 @@ const scrim = $("#scrim");
 const menuBtn = $("#menuBtn");
 
 
-menuBtn.addEventListener("click", () => {
+menuBtn?.addEventListener("click", () => {
 
   if (window.innerWidth <= 850) {
 
@@ -2520,7 +2471,7 @@ menuBtn.addEventListener("click", () => {
 });
 
 
-scrim.addEventListener("click", () => {
+scrim?.addEventListener("click", () => {
 
   sidebar.classList.remove("open");
 
@@ -2533,31 +2484,9 @@ scrim.addEventListener("click", () => {
    LOGOUT
 ================================================== */
 
-$("#logoutBtn").addEventListener("click", () => {
+$("#logoutBtn")?.addEventListener("click", () => {
 
-  sessionStorage.removeItem("currentUser");
-
-  sessionStorage.removeItem("currentPage");
-
-  sessionStorage.removeItem("currentBuilding");
-
-  sessionStorage.removeItem("currentFloor");
-
-  sessionStorage.removeItem("roomRequests");
-
-
-  currentUser = null;
-
-  termsAccepted = false;
-
-  currentBuilding = 0;
-
-  currentFloor = 0;
-
-  professorTab = "rooms";
-
-  roomRequests = [];
-
+  sessionStorage.clear();
 
   if (clockInterval) {
 
@@ -2567,35 +2496,7 @@ $("#logoutBtn").addEventListener("click", () => {
 
   }
 
-
-  if (floorResizeObserver) {
-
-    floorResizeObserver.disconnect();
-
-  }
-
-
-  $("#loginForm").reset();
-
-  $("#loginButton").disabled = true;
-
-  $("#loginError").textContent = "";
-
-  $("#profileMenu").classList.add("hidden");
-
-  sidebar.classList.remove("open");
-
-  sidebar.classList.remove("closed");
-
-  app.classList.remove("sidebar-closed");
-
-  scrim.classList.add("hidden");
-
-  closeModal();
-
-  app.classList.add("hidden");
-
-  auth.classList.remove("hidden");
+  window.location.href = "/logout";
 
 });
 
@@ -2771,41 +2672,11 @@ function startClock() {
 
 function restoreSession() {
 
-  const savedUser = sessionStorage.getItem(
-    "currentUser"
-  );
+  // LOGIN PAGE (index.html)
 
+  if ($("#loginForm")) {
 
-  if (!savedUser) {
-
-    $("#loginButton").disabled = true;
-
-    showTerms();
-
-    return;
-
-  }
-
-
-  try {
-
-    currentUser = JSON.parse(savedUser);
-
-    if (
-      !currentUser ||
-      !currentUser.name ||
-      !["Student", "Professor"].includes(currentUser.role)
-    ) {
-
-      throw new Error("Invalid demo session");
-
-    }
-
-  } catch (error) {
-
-    sessionStorage.removeItem("currentUser");
-
-    currentUser = null;
+    sessionStorage.clear();
 
     $("#loginButton").disabled = true;
 
@@ -2815,10 +2686,14 @@ function restoreSession() {
 
   }
 
+
+  // STUDENT / PROFESSOR PAGES - the user comes from Flask
+
+  if (!window.CURRENT_USER) return;
+
+  currentUser = window.CURRENT_USER;
 
   termsAccepted = true;
-
-  $("#consent").checked = true;
 
 
   currentBuilding = Number(
@@ -2827,13 +2702,11 @@ function restoreSession() {
 
   );
 
-
   currentFloor = Number(
 
     sessionStorage.getItem("currentFloor") || 0
 
   );
-
 
   if (!Number.isInteger(currentBuilding)) {
 
@@ -2851,7 +2724,6 @@ function restoreSession() {
   const savedRequests = sessionStorage.getItem(
     "roomRequests"
   );
-
 
   if (savedRequests) {
 
@@ -2888,7 +2760,6 @@ function restoreSession() {
       : "home"
 
     );
-
 
   renderPage(savedPage);
 
@@ -3050,7 +2921,7 @@ function renderSecondFloorBlueprint() {
       <span>ⓘ</span>
 
       <span>
-        Scroll left or right to explore the entire floor plan.const hasBlueprint =
+        Scroll left or right to explore the entire floor plan.
       </span>
 
     </div>
