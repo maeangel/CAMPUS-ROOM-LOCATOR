@@ -1,0 +1,4026 @@
+const $ = (selector) => document.querySelector(selector);
+
+const auth = $("#auth");
+const app = $("#app");
+const content = $("#content");
+const modal = $("#modal");
+const modalBody = $("#modalBody");
+
+let currentUser = null;
+let currentBuilding = 0;
+let currentFloor = 0;
+let professorTab = "rooms";
+let termsAccepted = false;
+let clockInterval = null;
+
+
+/* ==================================================
+   BUILDINGS AND ROOM DATA
+================================================== */
+
+const buildings = [
+  {
+    name: "OLD BUILDING",
+    description: "OLD BUILDING",
+    floors: [
+      {
+        name: "Ground Floor",
+        rooms: [
+          { number: "GF01", name: "Canteen's Kitchen", status: "utility" },
+          { number: "GF02", name: "Canteen Area", status: "utility" },
+          { number: "GF03", name: "School Supplies Store", status: "utility" },
+          { number: "GF04", name: "OSAS Office", status: "office" },
+          { number: "GF05", name: "CSG Office", status: "office" },
+          { number: "GF06", name: "Publication Office", status: "office" },
+          { number: "GF07", name: "Campus Guidance Office", status: "utility" },
+          { number: "GF08", name: "NSTP Office", status: "office" },
+          { number: "GF09", name: "HRDO Office", status: "office" },
+          { number: "GF10", name: "Criminology Faculty Room", status: "utility" },
+          { number: "GF11", name: "Supply Office", status: "office" },
+          { number: "GF12", name: "Supply Office", status: "office" },
+          { number: "GF13", name: "Registrar Office", status: "office" },
+          { number: "GF14", name: "Finance Office", status: "office" },
+          { number: "GF15", name: "Record Office", status: "office" },
+          { number: "GF16", name: "Registrar and Cashier Counter", status: "office" },
+          { number: "GF17", name: "Dean's Office", status: "office" },
+          { number: "GF18", name: "Comfort Room", status: "utility" },
+          { number: "GF19", name: "Female Faculty CR", status: "utility" },
+          { number: "GF20", name: "Male Faculty CR", status: "utility" },
+          { number: "GF21", name: "School Clinic", status: "facilities" },
+          { number: "GF22", name: "Criminology Laboratory 2", status: "available" },
+          { number: "GF23", name: "Science Laboratory", status: "available" },
+          { number: "GF24", name: "Education and Arts Faculty Room", status:"department" },
+          { number: "GF25", name: "Computer Studies Faculty Room", status: "department" },
+          { number: "GF26", name: "Management Studies Faculty Room", status: "utility" },
+          { number: "GF27", name: "Research and Extension Office", status: "utility" },
+          { number: "GF28", name: "Accreditation Area", status: "utility" },
+          { number: "GF29", name: "Mock Room", status: "available" }
+        ]
+      },
+
+      {
+        name: "Second Floor",
+        rooms: [
+          { number: "01", name: "MALE CR", status: "utility" },
+          { number: "02", name: "FEMALE CR", status: "utility" },
+          { number: "03", name: "CAMPUS LIBRARY", status: "facilities" },
+          { number: "207", name: "ROOM 207", status: "available" },
+          { number: "205", name: "ROOM 205", status: "available" },
+          { number: "203", name: "ROOM 203", status: "available" },
+          { number: "07", name: "AUDITORIUM", status: "available" },
+          { number: "08", name: "STOCK ROOM", status: "utility" },
+          { number: "09", name: "QUARTER", status: "utility" },
+          { number: "10", name: "MRF", status: "utility" },
+          { number: "201", name: "ROOM 201", status: "available" },
+          { number: "202", name: "ROOM 202", status: "available" },
+          { number: "204", name: "ROOM 204", status: "available" },
+          { number: "206", name: "TESTING ROOM", status: "available" },
+          { number: "208", name: "PSYCHOLOGY LAB", status: "available" },
+          { number: "209", name: "ROOM 209", status: "available" },
+          { number: "210", name: "ROOM 210", status: "available" }
+        ]
+      },
+
+      {
+        name: "Third Floor",
+        rooms: [
+          { number: "01", name: "MALE CR", status: "utility" },
+          { number: "02", name: "FEMALE CR", status: "utility" },
+          { number: "311", name: "ROOM 311", status: "available" },
+          { number: "310", name: "ROOM 310", status: "available" },
+          { number: "308", name: "ROOM 308", status: "available" },
+          { number: "306", name: "ROOM 306", status: "available" },
+          { number: "304", name: "ROOM 304", status: "available" },
+          { number: "302", name: "ROOM 302", status: "available" },
+          { number: "ROOM 3", name: "COMLAB 3", status: "available" },
+          { number: "ROOM 2", name: "COMLAB 2", status: "available" },
+          { number: "11", name: "FEMALE CR", status: "utility" },
+          { number: "12", name: "MALE CR", status: "utility" },
+          { number: "ROOM 1", name: "COMLAB 1", status: "available" },
+          { number: "301", name: "ROOM 301", status: "available" },
+          { number: "303", name: "ROOM 303", status: "available" },
+          { number: "305", name: "ROOM 305", status: "available" },
+          { number: "307", name: "ROOM 307", status: "available" },
+          { number: "18", name: "CONTROL ROOM", status: "available" },
+          { number: "19", name: "SERVICE AREA", status: "available" },
+          { number: "20", name: "MULTIMEDIA ROOM", status: "available" }
+     ]
+  },
+{
+  name: "Fourth Floor",
+  rooms: [
+    { number: "401", name: "RM EDUC 401", status: "available" },
+    { number: "402", name: "RM EDUC 402", status: "available" },
+    { number: "403", name: "RM EDUC 403", status: "available" },
+    { number: "404", name: "RM EDUC 404", status: "available" },
+    { number: "405", name: "RM EDUC 405", status: "available" },
+    { number: "406", name: "RM EDUC 406", status: "available" },
+
+    { number: "407", name: "ROOM 407", status: "available" },
+    { number: "408", name: "ROOM 408", status: "available" },
+    { number: "409", name: "ROOM 409", status: "available" },
+    { number: "410", name: "ROOM 410", status: "available" },
+    { number: "411", name: "ROOM 411", status: "available" },
+    { number: "412", name: "ROOM 412", status: "available" },
+    { number: "413", name: "ROOM 413", status: "available" },
+    { number: "414", name: "ROOM 414", status: "available" },
+
+    { number: "4CR01", name: "MALE CR", status: "utility" },
+    { number: "4CR02", name: "FEMALE CR", status: "utility" },
+
+    { number: "4FR01", name: "FITNESS ROOM", status: "utility" },
+    { number: "4FR02", name: "FITNESS ROOM", status: "utility" },
+
+    { number: "4ST01", name: "STOCK ROOM", status: "utility" }
+  ]
+},
+  {
+    name: "Fifth Floor",
+    rooms: [
+    {
+      number: "501",
+      name: "Gymnasium",
+      status: "facilities"
+    }
+   ]
+  }
+]
+},
+
+  
+{
+  name: "NEW BUILDING",
+  description: "NEW BUILDING",
+
+  floors: [
+
+    /* GROUND FLOOR */
+
+    {
+      name: "Ground Floor",
+      rooms: [
+        { number: "NB-G01", name: "Elevator", status: "utility" },
+        { number: "NB-G02", name: "CR", status: "utility" },
+        { number: "NB-G03", name: "Parking Lot", status: "utility" }
+      ]
+    },
+
+    /* SECOND FLOOR */
+
+    {
+      name: "Second Floor",
+      rooms: [
+        { number: "NB-2E", name: "Elevator", status: "utility" },
+        { number: "NB-2CR", name: "CR", status: "utility" },
+        { number: "NB-201", name: "Storage Room", status: "utility" },
+        { number: "NB-202", name: "Kitchen Laboratory 1", status: "facilities" },
+        { number: "NB-203", name: "Kitchen Laboratory 2", status: "facilities" }
+      ]
+    },
+
+    /* THIRD FLOOR */
+
+    {
+      name: "Third Floor",
+      rooms: [
+        { number: "NB-3E", name: "Elevator", status: "utility" },
+        { number: "NB-3CR", name: "CR", status: "utility" },
+        {
+          number: "NB-301",
+          name: "Administration & Support Service Unit Property Management Unit",
+          status: "utility"
+        },
+        {
+          number: "CL4",
+          name: "Computer Laboratory 4",
+          status: "facilities"
+        },
+        {
+          number: "CL5",
+          name: "Computer Laboratory 5",
+          status: "facilities"
+        }
+      ]
+    },
+
+    /* FOURTH FLOOR */
+
+    {
+      name: "Fourth Floor",
+      rooms: [
+        { number: "NB-4E", name: "Elevator", status: "utility" },
+        { number: "NB-4CR", name: "CR", status: "utility" },
+        { number: "NB-401", name: "Room 401", status: "available" },
+        { number: "NB-402", name: "Room 402", status: "available" },
+        { number: "NB-403", name: "Room 403", status: "available" },
+        { number: "NB-404", name: "Room 404", status: "available" },
+        { number: "NB-405", name: "Room 405", status: "available" }
+      ]
+    },
+
+    /* FIFTH FLOOR */
+
+    {
+      name: "Fifth Floor",
+      rooms: [
+        { number: "NB-5E", name: "Elevator", status: "utility" },
+        { number: "NB-5CR", name: "CR", status: "utility" },
+        { number: "NB-501", name: "Gymnasium", status: "utility" },
+        { number: "NB-502", name: "Girls' CR", status: "utility" },
+        { number: "NB-503", name: "Stock Room", status: "utility" },
+        { number: "NB-504", name: "Boys' CR", status: "utility" }
+      ]
+    }
+
+  ]
+},
+
+
+  {
+    name: "CAMPUS GROUNDS",
+    description: "campus grounds and open areas",
+    floors: [
+      {
+        name: "Ground Floor",
+        rooms: [
+          { number: "L-01", name: "Reading Area", status: "available" },
+          { number: "L-02", name: "Library Office", status: "utility" },
+          { number: "L-03", name: "Discussion Room", status: "occupied" }
+        ]
+      },
+
+      {
+        name: "Second Floor",
+        rooms: [
+          { number: "L-201", name: "Study Area", status: "available" },
+          { number: "L-202", name: "Discussion Room", status: "available" }
+        ]
+      }
+    ]
+  }
+];
+
+
+/* ==================================================
+   SAMPLE ROOM REQUESTS
+================================================== */
+
+let roomRequests = [
+  {
+    id: 1,
+    professor: "Professor",
+    from: "GF29",
+    to: "GF23",
+    date: "2026-11-25",
+    reason: "Need a laboratory for the class.",
+    status: "Pending"
+  }
+];
+
+
+/* ==================================================
+   MODAL FUNCTIONS
+================================================== */
+
+function openModal() {
+  modal.classList.remove("hidden");
+}
+
+function closeModal() {
+  modal.classList.add("hidden");
+}
+
+$("#closeModal").addEventListener("click", closeModal);
+
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) {
+    closeModal();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeModal();
+  }
+});
+
+
+/* ==================================================
+   TERMS AND CONDITIONS
+================================================== */
+
+function showTerms() {
+
+  modalBody.innerHTML = `
+
+    <h2 id="modalTitle">Terms & Conditions</h2>
+
+    <p class="muted">
+      Please read and accept all required agreements
+      before signing in.
+    </p>
+
+    <div class="terms-content">
+
+      <h3>1. Purpose of the System</h3>
+
+      <p>
+        The Campus Room Locator is a system designed
+        to help students and faculty locate 
+        campus rooms and view sample room
+        information.
+      </p>
+
+      <h3>2. Proper Use</h3>
+
+      <p>
+        Users must provide accurate account information
+        and use the system responsibly. Users must not
+        attempt to access features that are not
+        authorized for their account.
+      </p>
+
+      <h3>3. Room Information</h3>
+
+      <p>
+        Users are responsible for checking the room
+       availability and room assignments displayed
+       in the system. For confirmation or updates,
+       coordinate with authorized campus personnel.
+      </p>
+
+      <h3>4. Privacy Notice</h3>
+
+      <p>
+        Personal information provided by users is
+        collected and used for account management
+         and system-related purposes. Users are expected
+         to keep their account credentials confidential
+         and protect their personal information.
+      </p>
+
+      <h3>5. Room Change Requests</h3>
+
+      <p>
+       Professors may submit and approve room-change
+       requests through the system. Approved requests
+       will reflect the official room assignment updates.
+      </p>
+
+      <h3>6. Agreement</h3>
+
+      <p>
+        By accepting these conditions, you
+        acknowledge that the displayed room records
+        may not reflect actual campus information.
+      </p>
+
+    </div>
+
+    <div class="terms-checks">
+
+      <label>
+        <input type="checkbox" class="term-check">
+        I have read and understood the Terms & Conditions.
+      </label>
+
+      <label>
+        <input type="checkbox" class="term-check">
+        I have read the Privacy Notice.
+      </label>
+
+    </div>
+
+    <p id="termsError" class="error"></p>
+
+    <div class="terms-actions">
+
+      <button class="btn light" id="declineTerms">
+        Decline
+      </button>
+
+      <button class="btn primary" id="acceptTerms" disabled>
+        Accept All
+      </button>
+
+    </div>
+
+  `;
+
+  openModal();
+
+  const checks = [
+    ...document.querySelectorAll(".term-check")
+  ];
+
+  const acceptButton = $("#acceptTerms");
+
+  checks.forEach(check => {
+
+    check.addEventListener("change", () => {
+
+      acceptButton.disabled =
+        !checks.every(item => item.checked);
+
+    });
+
+  });
+
+  acceptButton.addEventListener("click", () => {
+
+    if (!checks.every(item => item.checked)) return;
+
+    termsAccepted = true;
+
+    $("#consent").checked = true;
+    $("#loginButton").disabled = false;
+
+    closeModal();
+
+  });
+
+  $("#declineTerms").addEventListener("click", () => {
+
+    termsAccepted = false;
+
+    $("#consent").checked = false;
+    $("#loginButton").disabled = true;
+
+    closeModal();
+
+  });
+
+}
+
+$("#termsLink").addEventListener("click", showTerms);
+
+
+/* ==================================================
+   LOGIN
+================================================== */
+
+$("#consent").addEventListener("change", (event) => {
+
+  if (!event.target.checked) {
+
+    termsAccepted = false;
+
+    $("#loginButton").disabled = true;
+
+    return;
+
+  }
+
+  event.target.checked = false;
+
+  showTerms();
+
+});
+
+
+$("#loginForm").addEventListener("submit", (event) => {
+
+  event.preventDefault();
+
+  const email = $("#email").value.trim().toLowerCase();
+  const password = $("#password").value;
+  const error = $("#loginError");
+
+  if (!termsAccepted) {
+
+    error.textContent =
+      "Please accept all Terms & Conditions first.";
+
+    showTerms();
+
+    return;
+
+  }
+
+  let role = "";
+  let name = "";
+
+  if (
+    email === "student@cvsu.edu" &&
+    password === "student123"
+  ) {
+
+    role = "Student";
+    name = "Student";
+
+  } else if (
+    email === "professor@cvsu.edu" &&
+    password === "prof123"
+  ) {
+
+    role = "Professor";
+    name = "Professor";
+
+  } else {
+
+    error.textContent =
+      "Incorrect email or password. Try the demo accounts.";
+
+    return;
+
+  }
+
+  currentUser = { email, name, role };
+
+  sessionStorage.setItem(
+    "currentUser",
+    JSON.stringify(currentUser)
+  );
+
+  error.textContent = "";
+
+  currentBuilding = 0;
+  currentFloor = 0;
+
+  showApplication();
+
+  renderPage(
+    role === "Professor" ? "professor" : "home"
+  );
+
+});
+
+
+/* ==================================================
+   SHOW APPLICATION
+================================================== */
+
+function showApplication() {
+
+  auth.classList.add("hidden");
+  app.classList.remove("hidden");
+
+  $("#headerName").textContent = currentUser.name;
+  $("#profileName").textContent = currentUser.name;
+  $("#profileRole").textContent = currentUser.role;
+
+  $("#professorNav").classList.toggle(
+    "hidden",
+    currentUser.role !== "Professor"
+  );
+
+  startClock();
+
+}
+
+
+/* ==================================================
+   PASSWORD VISIBILITY
+================================================== */
+
+$("#togglePassword").addEventListener("click", () => {
+
+  const password = $("#password");
+
+  const show = password.type === "password";
+
+  password.type = show ? "text" : "password";
+
+  $("#togglePassword").textContent =
+    show ? "Hide" : "Show";
+
+});
+
+
+/* ==================================================
+   FORGOT PASSWORD
+================================================== */
+
+$("#forgotLink").addEventListener("click", () => {
+
+  modalBody.innerHTML = `
+
+    <h2 id="modalTitle">Forgot Password?</h2>
+
+    <p>
+      For this demonstration, please contact your
+      system administrator to reset your account.
+    </p>
+
+    <button class="btn primary full" id="forgotClose">
+      Close
+    </button>
+
+  `;
+
+  openModal();
+
+  $("#forgotClose").addEventListener(
+    "click",
+    closeModal
+  );
+
+});
+
+
+/* ==================================================
+   NAVIGATION
+================================================== */
+
+document.querySelectorAll(".nav").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    const page = button.dataset.page;
+
+    if (
+      page === "professor" &&
+      currentUser?.role !== "Professor"
+    ) return;
+
+    renderPage(page);
+
+    $("#profileMenu").classList.add("hidden");
+    $("#sidebar").classList.remove("open");
+    $("#scrim").classList.add("hidden");
+
+  });
+
+});
+
+
+function renderPage(page) {
+
+  if (!currentUser) return;
+
+  const validPages = [
+    "home",
+    "map",
+    "professor",
+    "schedule",
+    "help",
+    "profile"
+  ];
+
+  if (!validPages.includes(page)) {
+    page = "home";
+  }
+
+  if (
+    page === "professor" &&
+    currentUser.role !== "Professor"
+  ) {
+
+    page = "home";
+
+  }
+
+  sessionStorage.setItem("currentPage", page);
+
+  setActiveNav(page);
+
+  if (page === "home") renderHome();
+
+  else if (page === "map") renderMap();
+
+  else if (page === "professor") renderProfessor();
+
+  else if (page === "schedule") renderSchedule();
+
+  else if (page === "help") renderHelp();
+
+  else if (page === "profile") renderProfile();
+
+}
+
+
+/* ==================================================
+   HOME PAGE
+================================================== */
+
+function renderHome() {
+
+ content.innerHTML = `
+
+    <div class="home-dashboard">
+
+      <!-- WELCOME -->
+      <div class="home-welcome">
+        <h1 class="page-title">
+          Welcome, ${escapeHTML(currentUser.name)}!
+        </h1>
+
+        <p class="page-sub">
+          Find your place. Make every class count.
+        </p>
+      </div>
+
+
+      <!-- TOP SECTION -->
+      <div class="home-top-grid">
+
+        <!-- UPCOMING CLASSES -->
+        <section class="home-panel upcoming-panel">
+
+          <div class="home-panel-heading">
+            <h2>▦ Upcoming Classes</h2>
+          </div>
+
+          <div class="upcoming-placeholder">
+            <div class="upcoming-icon">📚</div>
+
+            <h3>No Upcoming Classes</h3>
+
+            <p>
+              Your upcoming classes will appear here
+              once your schedule is available.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="home-navigate-btn"
+            id="homeNavigateMap">
+
+            ◇ Navigate Map →
+
+          </button>
+
+        </section>
+
+
+        <!-- CAMPUS MAP -->
+        <section class="home-panel campus-panel">
+
+          <div class="home-panel-heading">
+            <h2>◇ Campus Map</h2>
+          </div>
+
+          <div class="campus-preview">
+
+            <div class="campus-preview-icon">📍</div>
+
+            <h3>Explore the Campus</h3>
+
+            <p>
+              Browse buildings, floors, and room locations.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            class="home-campus-btn"
+            id="homeCampusMap">
+
+            View Campus Map →
+
+          </button>
+
+        </section>
+
+      </div>
+
+
+      <!-- SCHEDULE -->
+      <section class="home-panel home-schedule">
+
+        <div class="home-panel-heading schedule-heading">
+
+          <h2>▦ Schedule</h2>
+
+          <button
+            type="button"
+            class="home-view-schedule"
+            id="homeViewSchedule">
+
+            View Full Schedule →
+
+          </button>
+
+        </div>
+
+        <div class="schedule-empty">
+
+          <div class="schedule-empty-icon">🗓</div>
+
+          <h3>My Class Schedule</h3>
+
+          <p>
+            Check your class schedule to keep track
+            of your weekly classes and room assignments.
+          </p>
+
+          <button
+            type="button"
+            class="home-schedule-btn"
+            id="homeScheduleBtn">
+
+            Open My Schedule
+
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  `;
+
+
+  // NAVIGATE MAP
+  $("#homeNavigateMap").addEventListener("click", () => {
+    renderPage("map");
+  });
+
+
+  // CAMPUS MAP
+  $("#homeCampusMap").addEventListener("click", () => {
+    renderPage("map");
+  });
+
+
+  // VIEW FULL SCHEDULE
+  $("#homeViewSchedule").addEventListener("click", () => {
+    renderPage("schedule");
+  });
+
+
+  // OPEN MY SCHEDULE
+  $("#homeScheduleBtn").addEventListener("click", () => {
+    renderPage("schedule");
+  });
+
+}
+
+
+/* ==================================================
+   CAMPUS MAP MAIN PAGE
+================================================== */
+
+function renderMap() {
+
+  sessionStorage.setItem("currentPage", "map");
+
+  const rooms = getAllRooms();
+
+  const available = rooms.filter(
+    room => room.status === "available"
+  ).length;
+
+  const occupied = rooms.filter(
+    room => room.status === "occupied"
+  ).length;
+
+
+  currentBuilding = Math.max(
+    0,
+    Math.min(currentBuilding, buildings.length - 1)
+  );
+
+  content.innerHTML = `
+
+    <div class="section-heading">
+
+      <div>
+
+        <h1 class="page-title">Campus Map</h1>
+
+        <p class="page-sub">
+          Choose a building and floor to explore the campus.
+        </p>
+
+      </div>
+
+    </div>
+    ${currentUser.role === "Professor" ? `
+
+<div class="prof-map-stats">
+
+  <div class="prof-stat-card">
+    <small>Total Rooms</small>
+    <strong>${rooms.length}</strong>
+  </div>
+
+  <div class="prof-stat-card">
+    <small>Available Rooms</small>
+    <strong>${available}</strong>
+  </div>
+
+  <div class="prof-stat-card">
+    <small>Occupied Rooms</small>
+    <strong>${occupied}</strong>
+  </div>
+
+</div>
+
+` : ""}
+
+    <div class="map-layout">
+
+      <div class="card building-panel">
+
+        <h3>Buildings</h3>
+
+        <div class="building-list">
+
+          ${buildings.map((building, index) => `
+
+            <button
+
+              type="button"
+
+              class="building-option
+              ${index === currentBuilding ? "active" : ""}"
+
+              data-building="${index}"
+
+            >
+
+              🏢 ${escapeHTML(building.name)}
+
+            </button>
+
+          `).join("")}
+
+        </div>
+
+      </div>
+
+      <div class="card floor-map-panel">
+
+        <div id="buildingDetails"></div>
+
+      </div>
+
+    </div>
+
+  `;
+
+  content.querySelectorAll("[data-building]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        currentBuilding = Number(
+          button.dataset.building
+        );
+
+        currentFloor = 0;
+
+        saveMapSelection();
+
+        renderMap();
+
+      });
+
+    });
+
+  renderBuildingRooms();
+
+}
+
+
+/* ==================================================
+   SAVE SELECTED BUILDING AND FLOOR
+================================================== */
+
+function saveMapSelection() {
+
+  sessionStorage.setItem(
+    "currentBuilding",
+    String(currentBuilding)
+  );
+
+  sessionStorage.setItem(
+    "currentFloor",
+    String(currentFloor)
+  );
+
+}
+
+
+/* ==================================================
+   FLOOR SELECTION
+================================================== */
+
+function renderBuildingRooms() {
+
+  const building = buildings[currentBuilding];
+
+  currentFloor = Math.max(
+    0,
+    Math.min(
+      currentFloor,
+      building.floors.length - 1
+    )
+  );
+
+  const floor = building.floors[currentFloor];
+
+  const panel = $("#buildingDetails");
+
+const hasBlueprint =
+  (currentBuilding === 0 || currentBuilding === 1) &&
+  currentFloor >= 0 &&
+  currentFloor <= 4;
+    
+  panel.innerHTML = `
+
+    <h2 class="building-title">
+      ${escapeHTML(building.name)}
+    </h2>
+
+    <div class="floor-tabs">
+
+      ${building.floors.map((item, index) => `
+
+        <button
+
+          type="button"
+
+          class="floor-tab
+          ${index === currentFloor ? "active" : ""}"
+
+          data-floor="${index}"
+
+        >
+
+          ${escapeHTML(item.name)}
+
+        </button>
+
+      `).join("")}
+
+    </div>
+
+    <div class="floor-plan-heading">
+
+      <h3>
+
+        ${escapeHTML(floor.name)}
+
+        ${hasBlueprint ? "Plan" : "Rooms"}
+
+      </h3>
+
+     <div class="room-legend">
+
+  <span class="legend-item">
+    <i class="legend-dot available-dot"></i>
+    Available
+  </span>
+
+  <span class="legend-item">
+    <i class="legend-dot occupied-dot"></i>
+    Occupied
+  </span>
+
+  <span class="legend-item">
+    <i class="legend-dot facilities-dot"></i>
+    Facilities
+  </span>
+
+  <span class="legend-item">
+    <i class="legend-dot office-dot"></i>
+    Office
+  </span>
+
+  <span class="legend-item">
+    <i class="legend-dot department-dot"></i>
+    Department
+  </span>
+
+  <span class="legend-item">
+    <i class="legend-dot utilities-dot"></i>
+    Utilities
+  </span>
+
+</div>
+
+    </div>
+
+ ${hasBlueprint
+  ? (
+      currentBuilding === 1
+        ? renderNewBuildingBlueprint()
+        : currentFloor === 0
+        ? renderGroundFloorBlueprint()
+        : currentFloor === 1
+        ? renderSecondFloorBlueprint()
+        : currentFloor === 2
+        ? renderThirdFloorBlueprint()
+        : currentFloor === 3
+        ? renderFourthFloorBlueprint()
+        : currentFloor === 4
+        ? renderFifthFloorBlueprint()
+        : renderDefaultFloor(floor)
+    )
+  : renderDefaultFloor(floor)
+}
+
+  `;
+
+
+  panel.querySelectorAll("[data-floor]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        currentFloor = Number(
+          button.dataset.floor
+        );
+
+        saveMapSelection();
+
+        renderBuildingRooms();
+
+      });
+
+    });
+
+
+  panel.querySelectorAll("[data-room]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        showRoomDetails(
+
+          button.dataset.room,
+
+          building.name,
+
+          floor.name
+
+        );
+
+      });
+
+    });
+
+
+  if (hasBlueprint) {
+
+    initializeFloorScroll();
+
+  }
+
+}
+
+
+/* ==================================================
+   BLUEPRINT ROOM COMPONENT
+
+   number = room number
+   x      = position from left
+   y      = position from top
+   width  = room width
+   height = room height
+   door   = door position
+================================================== */
+
+function blueprintRoom(
+  number,
+  x,
+  y,
+  width,
+  height,
+  door = ""
+) {
+
+  const room = buildings[currentBuilding]
+    .floors[currentFloor].rooms.find(
+        item => item.number === number
+    );
+
+  if (!room) return "";
+
+  return `
+
+    <button
+
+      type="button"
+
+      class="blueprint-room
+      ${room.status}
+      ${door ? "door-" + door : ""}"
+
+      data-room="${escapeHTML(room.number)}"
+
+      style="
+        left: ${x}px;
+        top: ${y}px;
+        width: ${width}px;
+        height: ${height}px;
+      "
+
+      title="${escapeHTML(room.name)}"
+
+      aria-label="${escapeHTML(
+        room.number + " " + room.name + " " + room.status
+      )}"
+
+    >
+
+      <strong class="blueprint-room-number">
+
+        ${escapeHTML(room.number)}
+
+      </strong>
+
+      <span class="blueprint-room-name">
+
+        ${escapeHTML(room.name)}
+
+      </span>
+
+    </button>
+
+  `;
+
+}
+
+
+/* ==================================================
+   OLD BUILDING - GROUND FLOOR BLUEPRINT
+================================================== */
+
+function renderGroundFloorBlueprint() {
+  return `
+    <div class="floor-plan-scroll" id="floorPlanScroll" tabindex="0">
+
+      <div class="blueprint-canvas">
+
+        <div class="blueprint-outline"></div>
+        <div class="blueprint-green-strip"></div>
+
+        <div class="blueprint-hallway">
+          <span>HALLWAY</span>
+        </div>
+
+        <!-- LEFT SIDE: CANTEEN -->
+
+        ${blueprintRoom("GF01", 20, 125, 140, 210, "right")}
+        ${blueprintRoom("GF02", 160, 105, 440, 260)}
+        ${blueprintRoom("GF03", 440, 25, 160, 80, "bottom")}
+
+        <div class="canteen-entrance">
+          CANTEEN ENTRANCE
+          <span>↓</span>
+        </div>
+
+        <div class="canteen-wall-one"></div>
+        <div class="canteen-wall-two"></div>
+
+        <div class="canteen-table table-one"></div>
+        <div class="canteen-table table-two"></div>
+        <div class="canteen-table table-three"></div>
+        <div class="canteen-table table-four"></div>
+
+        <!-- TOP ROW OFFICES -->
+
+        ${blueprintRoom("GF04", 600, 105, 140, 185, "bottom")}
+        ${blueprintRoom("GF05", 740, 105, 130, 185, "bottom")}
+        ${blueprintRoom("GF06", 870, 105, 135, 185, "bottom")}
+        ${blueprintRoom("GF07", 1005, 105, 145, 185, "bottom")}
+        ${blueprintRoom("GF08", 1150, 105, 135, 185, "bottom")}
+        ${blueprintRoom("GF09", 1285, 105, 135, 185, "bottom")}
+        ${blueprintRoom("GF10", 1420, 105, 160, 185, "bottom")}
+        ${blueprintRoom("GF11", 1580, 105, 130, 185, "bottom")}
+        ${blueprintRoom("GF12", 1710, 105, 130, 185, "bottom")}
+
+        <!-- RIGHT SIDE OFFICES -->
+
+        ${blueprintRoom("GF13", 1840, 220, 110, 70, "right")}
+        ${blueprintRoom("GF14", 1840, 165, 110, 55, "right")}
+        ${blueprintRoom("GF15", 1840, 105, 190, 60, "bottom")}
+        ${blueprintRoom("GF16", 1950, 165, 400, 125)}
+        ${blueprintRoom("GF17", 2030, 105, 240, 60, "bottom")}
+        ${blueprintRoom("GF18", 2270, 105, 80, 60)}
+
+        <div class="registrar-counter">
+          REGISTRAR &amp; CASHIER COUNTER
+        </div>
+
+        <!-- FACULTY COMFORT ROOMS -->
+
+        ${blueprintRoom("GF19", 2350, 105, 105, 185, "bottom")}
+        ${blueprintRoom("GF20", 2455, 105, 105, 185, "bottom")}
+
+        <!-- BOTTOM ROW -->
+
+        ${blueprintRoom("GF29", 350, 365, 250, 190, "top")}
+        ${blueprintRoom("GF28", 600, 365, 155, 190, "top")}
+        ${blueprintRoom("GF27", 755, 365, 180, 190, "top")}
+        ${blueprintRoom("GF26", 935, 365, 245, 190, "top")}
+        ${blueprintRoom("GF25", 1180, 365, 245, 190, "top")}
+        ${blueprintRoom("GF24", 1425, 365, 245, 190, "top")}
+        ${blueprintRoom("GF23", 1670, 365, 230, 190, "top")}
+        ${blueprintRoom("GF22", 1900, 365, 225, 190, "top")}
+        ${blueprintRoom("GF21", 2125, 365, 225, 190, "top")}
+
+        <!-- LEFT STAIRS -->
+
+        <div class="blueprint-stairs left-stairs">
+          <div class="stair-lines"></div>
+          <span>STAIRS</span>
+        </div>
+
+        <!-- PRINTING SHOP -->
+
+        <div class="blueprint-printing-shop">
+          <strong>Printing</strong>
+          <span>/ Xerox Shop</span>
+        </div>
+
+        <!-- PARKING -->
+
+        <div class="blueprint-parking">
+          PARKING
+        </div>
+
+        <!-- CANTEEN EXIT -->
+
+        <div class="canteen-exit">
+          ← EXIT
+        </div>
+
+        <!-- RIGHT STAIRS -->
+
+        <div class="blueprint-stairs right-stairs">
+          <div class="stair-lines"></div>
+          <span>STAIRS</span>
+        </div>
+
+        <!-- RIGHT ENTRANCE -->
+
+        <div class="blueprint-right-entrance">
+          <span>→</span>
+          <strong>ENTRANCE</strong>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SCROLL CONTROLS -->
+
+    <div class="floor-scroll-controls">
+
+      <button type="button"
+        class="floor-scroll-button"
+        id="floorScrollLeft">
+        ◀
+      </button>
+
+      <input type="range"
+        id="floorScrollRange"
+        min="0"
+        max="1000"
+        value="0">
+
+      <button type="button"
+        class="floor-scroll-button"
+        id="floorScrollRight">
+        ▶
+      </button>
+
+    </div>
+
+    <div class="floor-plan-note">
+      <span>ⓘ</span>
+      <span>
+        Scroll left or right to explore the entire floor plan.
+        <strong>Click a room to see its details.</strong>
+      </span>
+    </div>
+  `;
+}
+
+/* ==================================================
+   DEFAULT ROOM GRID FOR OTHER FLOORS
+================================================== */
+
+function renderDefaultFloor(floor) {
+
+  return `
+
+    <div class="floor-section">
+
+      <div class="room-grid">
+
+        ${floor.rooms.map(room => `
+
+          <button
+
+            type="button"
+
+            class="room-tile ${room.status}"
+
+            data-room="${escapeHTML(room.number)}"
+
+          >
+
+            <strong>
+
+              ${escapeHTML(room.number)}
+
+            </strong>
+
+            <small>
+
+              ${escapeHTML(room.name)}
+
+            </small>
+
+            <small>
+
+              ${capitalize(room.status)}
+
+            </small>
+
+          </button>
+
+        `).join("")}
+
+      </div>
+
+    </div>
+
+  `;
+
+}
+
+
+/* ==================================================
+   HORIZONTAL SCROLL FUNCTION
+================================================== */
+
+let floorResizeObserver = null;
+
+function initializeFloorScroll() {
+
+  const scrollArea = $("#floorPlanScroll");
+
+  const scrollRange = $("#floorScrollRange");
+
+  const leftButton = $("#floorScrollLeft");
+
+  const rightButton = $("#floorScrollRight");
+
+  if (
+    !scrollArea ||
+    !scrollRange ||
+    !leftButton ||
+    !rightButton
+  ) return;
+
+
+  function updateScrollbar() {
+
+    const maxScroll =
+      scrollArea.scrollWidth -
+      scrollArea.clientWidth;
+
+    scrollRange.value = maxScroll > 0
+
+      ? (scrollArea.scrollLeft / maxScroll) * 1000
+
+      : 0;
+
+    scrollRange.disabled = maxScroll <= 0;
+
+    leftButton.disabled =
+      scrollArea.scrollLeft <= 0;
+
+    rightButton.disabled =
+      scrollArea.scrollLeft >= maxScroll - 1;
+
+  }
+
+
+  leftButton.addEventListener("click", () => {
+
+    scrollArea.scrollBy({
+
+      left: -400,
+
+      behavior: "smooth"
+
+    });
+
+  });
+
+
+  rightButton.addEventListener("click", () => {
+
+    scrollArea.scrollBy({
+
+      left: 400,
+
+      behavior: "smooth"
+
+    });
+
+  });
+
+
+  scrollRange.addEventListener("input", () => {
+
+    const maxScroll =
+      scrollArea.scrollWidth -
+      scrollArea.clientWidth;
+
+    scrollArea.scrollLeft =
+
+      (Number(scrollRange.value) / 1000) *
+
+      maxScroll;
+
+  });
+
+
+  scrollArea.addEventListener(
+    "scroll",
+    updateScrollbar
+  );
+
+
+  if (floorResizeObserver) {
+
+    floorResizeObserver.disconnect();
+
+  }
+
+
+  if (typeof ResizeObserver !== "undefined") {
+
+    floorResizeObserver = new ResizeObserver(
+      updateScrollbar
+    );
+
+    floorResizeObserver.observe(scrollArea);
+
+  }
+
+
+  updateScrollbar();
+
+}
+
+
+/* ==================================================
+   ROOM DETAILS POPUP
+================================================== */
+
+function showRoomDetails(
+  roomNumber,
+  buildingName,
+  floorName
+) {
+
+  const room = getAllRooms().find(item =>
+
+    item.number === roomNumber &&
+
+    (!buildingName || item.building === buildingName) &&
+
+    (!floorName || item.floor === floorName)
+
+  );
+
+  if (!room) return;
+
+
+  modalBody.innerHTML = `
+
+    <h2 id="modalTitle">Room Details</h2>
+
+    <div class="room-popup-heading">
+
+      <div>
+
+        <h1>${escapeHTML(room.number)}</h1>
+
+        <p>${escapeHTML(room.name)}</p>
+
+      </div>
+
+      <span class="map-status ${room.status}">
+
+        ${capitalize(room.status)}
+
+      </span>
+
+    </div>
+
+    <div class="detail-line">
+
+      <strong>Room Number:</strong>
+
+      ${escapeHTML(room.number)}
+
+    </div>
+
+    <div class="detail-line">
+
+      <strong>Room Name:</strong>
+
+      ${escapeHTML(room.name)}
+
+    </div>
+
+    <div class="detail-line">
+
+      <strong>Building:</strong>
+
+      ${escapeHTML(room.building)}
+
+    </div>
+
+    <div class="detail-line">
+
+      <strong>Floor:</strong>
+
+      ${escapeHTML(room.floor)}
+
+    </div>
+
+    <div class="detail-line">
+
+      <strong>Status:</strong>
+
+      ${capitalize(room.status)}
+
+    </div>
+
+    <p class="muted">
+
+      This is the room information.
+
+      Confirm actual room availability with campus personnel.
+
+    </p>
+
+    <button class="btn primary full" id="roomClose">
+
+      Close
+
+    </button>
+
+  `;
+
+
+  openModal();
+
+  $("#roomClose").addEventListener(
+    "click",
+    closeModal
+  );
+
+}
+
+
+/* ==================================================
+   PROFESSOR PORTAL
+================================================== */
+
+function renderProfessor() {
+
+  if (currentUser?.role !== "Professor") return;
+
+  const myRequests = roomRequests.filter(
+
+    request => request.professor === currentUser.name
+
+  );
+
+  const pending = myRequests.filter(
+
+    request => request.status === "Pending"
+
+  ).length;
+
+
+  content.innerHTML = `
+
+    <div class="section-heading">
+
+      <div>
+
+        <h1 class="page-title">Professor Portal</h1>
+
+        <p class="page-sub">
+
+          Manage assigned room access and submit
+          room-change requests.
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="grid-cards">
+
+      <div class="stat-card">
+
+        <small>Rooms list</small>
+
+        <strong>${countRooms()}</strong>
+
+      </div>
+
+      <div class="stat-card">
+
+        <small>Your requests</small>
+
+        <strong>${myRequests.length}</strong>
+
+      </div>
+
+      <div class="stat-card">
+
+        <small>Pending requests</small>
+
+        <strong>${pending}</strong>
+
+      </div>
+
+    </div>
+
+    <div class="portal-tabs">
+
+      <button
+
+        class="portal-tab
+        ${professorTab === "rooms" ? "active" : ""}"
+
+        data-tab="rooms"
+
+      >
+
+        Room Access
+
+      </button>
+
+      <button
+
+        class="portal-tab
+        ${professorTab === "request" ? "active" : ""}"
+
+        data-tab="request"
+
+      >
+
+        Request Room Change
+
+      </button>
+
+      <button
+
+        class="portal-tab
+        ${professorTab === "status" ? "active" : ""}"
+
+        data-tab="status"
+
+      >
+
+        My Requests
+
+      </button>
+
+    </div>
+
+    <div id="professorPanel"></div>
+
+  `;
+
+
+  content.querySelectorAll("[data-tab]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        professorTab = button.dataset.tab;
+
+        renderProfessor();
+
+      });
+
+    });
+
+
+  if (professorTab === "rooms") {
+
+    renderProfessorRooms();
+
+  }
+
+  if (professorTab === "request") {
+
+    renderRequestForm();
+
+  }
+
+  if (professorTab === "status") {
+
+    renderRequestStatus();
+
+  }
+
+}
+
+
+/* ==================================================
+   PROFESSOR ROOM ACCESS
+================================================== */
+
+function renderProfessorRooms() {
+
+  const panel = $("#professorPanel");
+
+  const rooms = getAllRooms();
+
+
+  panel.innerHTML = `
+
+    <div class="notice">
+
+      Room access shown here is demonstration
+      information. Actual room authority must
+      be assigned by an authorized campus
+      administrator.
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-head">
+
+        <h3>Room Access / Authority</h3>
+
+        <span class="status-pill status-approved">
+
+          Professor View
+
+        </span>
+
+      </div>
+
+      <div class="table-wrap">
+
+        <table class="data-table">
+
+          <thead>
+
+            <tr>
+
+              <th>Room</th>
+
+              <th>Building</th>
+
+              <th>Floor</th>
+
+              <th>Room Type</th>
+
+              <th>Status</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            ${rooms.map(room => `
+
+              <tr>
+
+                <td>${escapeHTML(room.number)}</td>
+
+                <td>${escapeHTML(room.building)}</td>
+
+                <td>${escapeHTML(room.floor)}</td>
+
+                <td>${escapeHTML(room.name)}</td>
+
+                <td>${capitalize(room.status)}</td>
+
+              </tr>
+
+            `).join("")}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  `;
+
+}
+
+
+/* ==================================================
+   ROOM CHANGE REQUEST FORM
+================================================== */
+
+function renderRequestForm() {
+
+  const allRooms = getAllRooms();
+
+  const roomOptions = allRooms.map(room => `
+
+    <option value="${escapeHTML(room.key)}">
+
+      ${escapeHTML(room.number)} -
+
+      ${escapeHTML(room.name)} -
+
+      ${escapeHTML(room.building)} -
+
+      ${escapeHTML(room.floor)}
+
+    </option>
+
+  `).join("");
+
+
+  $("#professorPanel").innerHTML = `
+
+    <div class="card">
+
+      <h3>Room Change Request Form</h3>
+
+      <p class="muted">
+
+        Complete the form to submit a request for review.
+
+      </p>
+
+      <form id="requestForm" class="form-grid">
+
+        <div class="form-group">
+
+          <label for="requestFrom">Current Room</label>
+
+          <select id="requestFrom" required>
+
+            <option value="">
+
+              Select current room
+
+            </option>
+
+            ${roomOptions}
+
+          </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="requestTo">Requested Room</label>
+
+          <select id="requestTo" required>
+
+            <option value="">
+
+              Select requested room
+
+            </option>
+
+            ${roomOptions}
+
+          </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="requestDate">Requested Date</label>
+
+          <input type="date" id="requestDate" required>
+
+        </div>
+
+
+        <div class="form-group">
+
+          <label for="requestTime">Requested Time</label>
+
+          <input type="time" id="requestTime" required>
+
+        </div>
+
+
+        <div class="form-group full-width">
+
+          <label for="requestReason">
+
+            Reason for Room Change
+
+          </label>
+
+          <textarea
+
+            id="requestReason"
+
+            required
+
+            placeholder="Explain why you need to change rooms..."
+
+          ></textarea>
+
+        </div>
+
+
+        <div class="form-group full-width">
+
+          <button class="btn primary" type="submit">
+
+            Submit Request →
+
+          </button>
+
+        </div>
+
+      </form>
+
+      <p id="requestMessage" class="error"></p>
+
+    </div>
+
+  `;
+
+
+  $("#requestForm").addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    const fromKey = $("#requestFrom").value;
+
+    const toKey = $("#requestTo").value;
+
+    const date = $("#requestDate").value;
+
+    const time = $("#requestTime").value;
+
+    const reason = $("#requestReason").value.trim();
+
+
+    if (fromKey === toKey) {
+
+      $("#requestMessage").textContent =
+
+        "Please select a different requested room.";
+
+      return;
+
+    }
+
+
+    if (!reason) {
+
+      $("#requestMessage").textContent =
+
+        "Please provide a reason for the request.";
+
+      return;
+
+    }
+
+
+    const fromRoom = allRooms.find(
+      room => room.key === fromKey
+    );
+
+    const toRoom = allRooms.find(
+      room => room.key === toKey
+    );
+
+    if (!fromRoom || !toRoom) return;
+
+
+    roomRequests.push({
+
+      id: Date.now(),
+
+      professor: currentUser.name,
+
+      from: `${fromRoom.number} - ${fromRoom.building} - ${fromRoom.floor}`,
+
+      to: `${toRoom.number} - ${toRoom.building} - ${toRoom.floor}`,
+
+      date,
+
+      time,
+
+      reason,
+
+      status: "Pending"
+
+    });
+
+
+    sessionStorage.setItem(
+
+      "roomRequests",
+
+      JSON.stringify(roomRequests)
+
+    );
+
+
+    professorTab = "status";
+
+    renderProfessor();
+
+  });
+
+}
+
+
+/* ==================================================
+   ROOM REQUEST STATUS
+================================================== */
+
+function renderRequestStatus() {
+
+  const myRequests = roomRequests.filter(
+
+    request => request.professor === currentUser.name
+
+  );
+
+
+  $("#professorPanel").innerHTML = `
+
+    <div class="card">
+
+      <h3>My Room Change Requests</h3>
+
+      <p class="muted">
+
+        Track the status of your submitted requests.
+
+      </p>
+
+      ${myRequests.length ? `
+
+        <div class="table-wrap">
+
+          <table class="data-table">
+
+            <thead>
+
+              <tr>
+
+                <th>Current Room</th>
+
+                <th>Requested Room</th>
+
+                <th>Date</th>
+
+                <th>Reason</th>
+
+                <th>Status</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              ${myRequests.map(request => `
+
+                <tr>
+
+                  <td>
+
+                    ${escapeHTML(request.from)}
+
+                  </td>
+
+                  <td>
+
+                    ${escapeHTML(request.to)}
+
+                  </td>
+
+                  <td>
+
+                    ${escapeHTML(request.date)}
+
+                    ${request.time
+                      ? escapeHTML(request.time)
+                      : ""
+                    }
+
+                  </td>
+
+                  <td>
+
+                    ${escapeHTML(request.reason)}
+
+                  </td>
+
+                  <td>
+
+                    <span class="status-pill
+                    ${statusClass(request.status)}">
+
+                      ${escapeHTML(request.status)}
+
+                    </span>
+
+                  </td>
+
+                </tr>
+
+              `).join("")}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      ` : `
+
+        <div class="empty-state">
+
+          You have not submitted any room-change
+          requests yet.
+
+        </div>
+
+      `}
+
+    </div>
+
+  `;
+
+}
+
+
+/* ==================================================
+   MY SCHEDULE
+================================================== */
+
+function renderSchedule() {
+
+  content.innerHTML = `
+
+    <h1 class="page-title">My Schedule</h1>
+
+    <p class="page-sub">Your class schedule.</p>
+
+    <div class="card">
+
+      <div class="notice">
+
+       Your class schedule is empty
+
+      </div>
+
+      <div class="empty-state">
+
+        Your class schedule will appear here once
+        schedule data is added.
+
+      </div>
+
+    </div>
+
+  `;
+
+}
+
+
+/* ==================================================
+   HELP AND SUPPORT
+================================================== */
+
+function renderHelp() {
+
+  content.innerHTML = `
+
+    <h1 class="page-title">Help & Support</h1>
+
+    <p class="page-sub">
+
+      Information about using the Campus Room Locator.
+
+    </p>
+
+    <div class="card">
+
+      <h3>How to use the system</h3>
+
+      <p>
+
+        <strong>1.</strong>
+
+        Sign in using your assigned account.
+
+      </p>
+
+      <p>
+
+        <strong>2.</strong>
+
+        Open Campus Map to browse buildings and rooms.
+
+      </p>
+
+      <p>
+
+        <strong>3.</strong>
+
+        Select your preferred building and floor.
+
+      </p>
+
+      <p>
+
+        <strong>4.</strong>
+
+        Scroll left or right to explore the floor plan.
+
+      </p>
+
+      <p>
+
+        <strong>5.</strong>
+
+        Click a room to view its details.
+
+      </p>
+
+      <p>
+
+        <strong>6.</strong>
+
+        Professors can open Professor Portal to view
+        room information and submit room-change requests.
+
+      </p>
+
+      <p class="muted">
+
+        For actual room assignments and approvals,
+        contact authorized campus personnel.
+
+      </p>
+
+    </div>
+
+  `;
+
+}
+
+
+/* ==================================================
+   MY PROFILE
+================================================== */
+
+function renderProfile() {
+
+  if (!currentUser) return;
+
+  content.innerHTML = `
+
+    <h1 class="page-title">My Profile</h1>
+
+    <p class="page-sub">
+
+      Your account information.
+
+    </p>
+
+    <div class="card">
+
+      <div class="profile-photo">
+
+        ${escapeHTML(currentUser.name.charAt(0))}
+
+      </div>
+
+      <div class="detail-line">
+
+        <strong>Name:</strong>
+
+        ${escapeHTML(currentUser.name)}
+
+      </div>
+
+      <div class="detail-line">
+
+        <strong>Email:</strong>
+
+        ${escapeHTML(currentUser.email)}
+
+      </div>
+
+      <div class="detail-line">
+
+        <strong>Role:</strong>
+
+        ${escapeHTML(currentUser.role)}
+
+      </div>
+
+    </div>
+
+  `;
+
+}
+
+
+/* ==================================================
+   PROFILE MENU
+================================================== */
+
+$("#profileBtn").addEventListener("click", () => {
+
+  $("#profileMenu").classList.toggle("hidden");
+
+});
+
+if ($("#viewProfile")) {
+
+  $("#viewProfile").addEventListener("click", () => {
+
+    $("#profileMenu").classList.add("hidden");
+
+    renderPage("profile");
+
+  });
+
+}
+
+if ($("#profileLink")) {
+
+  $("#profileLink").addEventListener("click", () => {
+
+    $("#profileMenu").classList.add("hidden");
+
+    renderPage("profile");
+
+  });
+
+}
+
+
+/* ==================================================
+   HAMBURGER MENU
+================================================== */
+
+const sidebar = $("#sidebar");
+
+const scrim = $("#scrim");
+
+const menuBtn = $("#menuBtn");
+
+
+menuBtn.addEventListener("click", () => {
+
+  if (window.innerWidth <= 850) {
+
+    sidebar.classList.remove("closed");
+
+    app.classList.remove("sidebar-closed");
+
+    sidebar.classList.toggle("open");
+
+    scrim.classList.toggle(
+
+      "hidden",
+
+      !sidebar.classList.contains("open")
+
+    );
+
+  } else {
+
+    sidebar.classList.toggle("closed");
+
+    app.classList.toggle(
+
+      "sidebar-closed",
+
+      sidebar.classList.contains("closed")
+
+    );
+
+  }
+
+});
+
+
+scrim.addEventListener("click", () => {
+
+  sidebar.classList.remove("open");
+
+  scrim.classList.add("hidden");
+
+});
+
+
+/* ==================================================
+   LOGOUT
+================================================== */
+
+$("#logoutBtn").addEventListener("click", () => {
+
+  sessionStorage.removeItem("currentUser");
+
+  sessionStorage.removeItem("currentPage");
+
+  sessionStorage.removeItem("currentBuilding");
+
+  sessionStorage.removeItem("currentFloor");
+
+  sessionStorage.removeItem("roomRequests");
+
+
+  currentUser = null;
+
+  termsAccepted = false;
+
+  currentBuilding = 0;
+
+  currentFloor = 0;
+
+  professorTab = "rooms";
+
+  roomRequests = [];
+
+
+  if (clockInterval) {
+
+    clearInterval(clockInterval);
+
+    clockInterval = null;
+
+  }
+
+
+  if (floorResizeObserver) {
+
+    floorResizeObserver.disconnect();
+
+  }
+
+
+  $("#loginForm").reset();
+
+  $("#loginButton").disabled = true;
+
+  $("#loginError").textContent = "";
+
+  $("#profileMenu").classList.add("hidden");
+
+  sidebar.classList.remove("open");
+
+  sidebar.classList.remove("closed");
+
+  app.classList.remove("sidebar-closed");
+
+  scrim.classList.add("hidden");
+
+  closeModal();
+
+  app.classList.add("hidden");
+
+  auth.classList.remove("hidden");
+
+});
+
+
+/* ==================================================
+   GET ALL ROOMS
+================================================== */
+
+function getAllRooms() {
+
+  const result = [];
+
+  buildings.forEach((building, buildingIndex) => {
+
+    building.floors.forEach((floor, floorIndex) => {
+
+      floor.rooms.forEach((room, roomIndex) => {
+
+        result.push({
+
+          ...room,
+
+          key: `${buildingIndex}-${floorIndex}-${roomIndex}`,
+
+          building: building.name,
+
+          floor: floor.name
+
+        });
+
+      });
+
+    });
+
+  });
+
+  return result;
+
+}
+
+
+/* ==================================================
+   UTILITIES
+================================================== */
+
+function countRooms() {
+
+  return getAllRooms().length;
+
+}
+
+
+function capitalize(value) {
+
+  const text = String(value || "");
+
+  return text.charAt(0).toUpperCase() + text.slice(1);
+
+}
+
+
+function statusClass(status) {
+
+  return `status-${String(status).toLowerCase()}`;
+
+}
+
+
+function setActiveNav(page) {
+
+  document.querySelectorAll(".nav").forEach(nav => {
+
+    nav.classList.toggle(
+
+      "active",
+
+      nav.dataset.page === page
+
+    );
+
+  });
+
+}
+
+
+function escapeHTML(value) {
+
+  return String(value).replace(/[&<>"']/g, char => ({
+
+    "&": "&amp;",
+
+    "<": "&lt;",
+
+    ">": "&gt;",
+
+    '"': "&quot;",
+
+    "'": "&#39;"
+
+  })[char]);
+
+}
+
+
+/* ==================================================
+   LIVE CLOCK AND DATE
+================================================== */
+
+function startClock() {
+
+  if (clockInterval) {
+
+    clearInterval(clockInterval);
+
+  }
+
+
+  function update() {
+
+    const now = new Date();
+
+    const clock = $("#liveClock");
+
+    const date = $("#liveDate");
+
+
+    if (clock) {
+
+      clock.textContent = now.toLocaleTimeString([], {
+
+        hour: "2-digit",
+
+        minute: "2-digit"
+
+      });
+
+    }
+
+
+    if (date) {
+
+      date.textContent = now.toLocaleDateString([], {
+
+        weekday: "short",
+
+        month: "short",
+
+        day: "numeric",
+
+        year: "numeric"
+
+      });
+
+    }
+
+  }
+
+
+  update();
+
+  clockInterval = setInterval(update, 1000);
+
+}
+
+
+/* ==================================================
+   RESTORE LOGIN SESSION
+
+   Keeps the user logged in after refreshing.
+   Also restores the selected page, building,
+   and floor.
+================================================== */
+
+function restoreSession() {
+
+  const savedUser = sessionStorage.getItem(
+    "currentUser"
+  );
+
+
+  if (!savedUser) {
+
+    $("#loginButton").disabled = true;
+
+    showTerms();
+
+    return;
+
+  }
+
+
+  try {
+
+    currentUser = JSON.parse(savedUser);
+
+    if (
+      !currentUser ||
+      !currentUser.name ||
+      !["Student", "Professor"].includes(currentUser.role)
+    ) {
+
+      throw new Error("Invalid demo session");
+
+    }
+
+  } catch (error) {
+
+    sessionStorage.removeItem("currentUser");
+
+    currentUser = null;
+
+    $("#loginButton").disabled = true;
+
+    showTerms();
+
+    return;
+
+  }
+
+
+  termsAccepted = true;
+
+  $("#consent").checked = true;
+
+
+  currentBuilding = Number(
+
+    sessionStorage.getItem("currentBuilding") || 0
+
+  );
+
+
+  currentFloor = Number(
+
+    sessionStorage.getItem("currentFloor") || 0
+
+  );
+
+
+  if (!Number.isInteger(currentBuilding)) {
+
+    currentBuilding = 0;
+
+  }
+
+  if (!Number.isInteger(currentFloor)) {
+
+    currentFloor = 0;
+
+  }
+
+
+  const savedRequests = sessionStorage.getItem(
+    "roomRequests"
+  );
+
+
+  if (savedRequests) {
+
+    try {
+
+      const parsedRequests = JSON.parse(savedRequests);
+
+      if (Array.isArray(parsedRequests)) {
+
+        roomRequests = parsedRequests;
+
+      }
+
+    } catch (error) {
+
+      sessionStorage.removeItem("roomRequests");
+
+    }
+
+  }
+
+
+  showApplication();
+
+
+  const savedPage =
+
+    sessionStorage.getItem("currentPage") ||
+
+    (currentUser.role === "Professor"
+
+      ? "professor"
+
+      : "home"
+
+    );
+
+
+  renderPage(savedPage);
+
+}
+
+
+/* ==================================================
+   INITIALIZE SYSTEM
+================================================== */
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+
+    "DOMContentLoaded",
+
+    restoreSession
+
+  );
+
+} else {
+
+  restoreSession();
+
+}
+
+/* ==================================================
+   OLD BUILDING - SECOND FLOOR BLUEPRINT
+================================================== */
+
+function renderSecondFloorBlueprint() {
+
+  return `
+
+    <div class="floor-plan-scroll"
+         id="floorPlanScroll"
+         tabindex="0">
+
+      <div class="blueprint-canvas second-floor-canvas">
+
+        <!-- BUILDING OUTLINE -->
+
+        <div class="blueprint-outline"></div>
+
+        <!-- CENTRAL HALLWAY -->
+
+        <div class="blueprint-hallway">
+          <span>HALLWAY</span>
+        </div>
+
+        <!-- TOP LEFT COMFORT ROOMS -->
+
+        ${blueprintRoom("01", 20, 40, 85, 185, "bottom")}
+
+        ${blueprintRoom("02", 105, 40, 85, 185, "bottom")}
+
+        <!-- CAMPUS LIBRARY -->
+
+        ${blueprintRoom("03", 190, 40, 460, 185, "bottom")}
+
+        <!-- TOP ROW CLASSROOMS -->
+
+        ${blueprintRoom("207", 650, 40, 230, 185, "bottom")}
+
+        ${blueprintRoom("205", 880, 40, 230, 185, "bottom")}
+
+        ${blueprintRoom("203", 1110, 40, 230, 185, "bottom")}
+
+        <!-- AUDITORIUM -->
+
+        ${blueprintRoom("07", 1340, 40, 660, 185, "bottom")}
+
+        <!-- TOP RIGHT UTILITY ROOMS -->
+
+        ${blueprintRoom("08", 2000, 40, 85, 185, "bottom")}
+
+        ${blueprintRoom("09", 2085, 40, 85, 185, "bottom")}
+
+        <!-- BOTTOM ROW: LEFT TO RIGHT -->
+
+        ${blueprintRoom("210", 150, 300, 240, 190, "top")}
+
+        ${blueprintRoom("209", 390, 300, 240, 190, "top")}
+
+        ${blueprintRoom("208", 630, 300, 240, 190, "top")}
+
+        ${blueprintRoom("206", 870, 300, 240, 190, "top")}
+
+        ${blueprintRoom("204", 1110, 300, 240, 190, "top")}
+
+        ${blueprintRoom("202", 1350, 300, 230, 190, "top")}
+
+        ${blueprintRoom("201", 1580, 300, 230, 190, "top")}
+
+        ${blueprintRoom("10", 1810, 300, 230, 190, "top")}
+
+        <!-- LEFT STAIR LANDING -->
+
+        <div class="second-floor-landing landing-left"></div>
+
+        <!-- RIGHT STAIR LANDING -->
+
+        <div class="second-floor-landing landing-right"></div>
+
+        <!-- LEFT STAIRS -->
+
+        <div class="blueprint-stairs second-left-stairs">
+
+          <div class="stair-lines">
+            <div class="stair-divider"></div>
+          </div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+        <!-- RIGHT STAIRS -->
+
+        <div class="blueprint-stairs second-right-stairs">
+
+          <div class="stair-lines">
+            <div class="stair-divider"></div>
+          </div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- SCROLL CONTROLS -->
+
+    <div class="floor-scroll-controls">
+
+      <button type="button"
+              class="floor-scroll-button"
+              id="floorScrollLeft">
+        ◀
+      </button>
+
+      <input type="range"
+             id="floorScrollRange"
+             min="0"
+             max="1000"
+             value="0">
+
+      <button type="button"
+              class="floor-scroll-button"
+              id="floorScrollRight">
+        ▶
+      </button>
+
+    </div>
+
+    <div class="floor-plan-note">
+
+      <span>ⓘ</span>
+
+      <span>
+        Scroll left or right to explore the entire floor plan.const hasBlueprint =
+      </span>
+
+    </div>
+
+  `;
+
+}
+
+/* ==================================================
+   OLD BUILDING - THIRD FLOOR BLUEPRINT
+================================================== */
+
+function renderThirdFloorBlueprint() {
+
+  return `
+
+    <div class="floor-plan-scroll"
+         id="floorPlanScroll"
+         tabindex="0">
+
+      <div class="blueprint-canvas second-floor-canvas third-floor-canvas">
+
+        <!-- BUILDING OUTLINE -->
+
+        <div class="blueprint-outline"></div>
+
+
+        <!-- CENTRAL HALLWAY -->
+
+        <div class="blueprint-hallway">
+          <span>HALLWAY</span>
+        </div>
+
+
+        <!-- TOP LEFT COMFORT ROOMS -->
+
+        ${blueprintRoom("01", 20, 40, 65, 185, "bottom")}
+
+        ${blueprintRoom("02", 85, 40, 65, 185, "bottom")}
+
+
+        <!-- TOP ROW CLASSROOMS -->
+
+        ${blueprintRoom("311", 150, 40, 236, 185, "bottom")}
+
+        ${blueprintRoom("310", 386, 40, 236, 185, "bottom")}
+
+        ${blueprintRoom("308", 622, 40, 236, 185, "bottom")}
+
+        ${blueprintRoom("306", 858, 40, 236, 185, "bottom")}
+
+        ${blueprintRoom("304", 1094, 40, 236, 185, "bottom")}
+
+        ${blueprintRoom("302", 1330, 40, 236, 185, "bottom")}
+
+
+        <!-- COMPUTER LABORATORIES 3 AND 2 -->
+
+        ${blueprintRoom("ROOM 3", 1566, 40, 237, 185, "bottom")}
+
+        ${blueprintRoom("ROOM 2", 1803, 40, 237, 185, "bottom")}
+
+
+        <!-- TOP RIGHT COMFORT ROOMS -->
+
+        ${blueprintRoom("11", 2040, 40, 65, 185, "bottom")}
+
+        ${blueprintRoom("12", 2105, 40, 65, 185, "bottom")}
+
+
+        <!-- BOTTOM LEFT MULTIMEDIA ROOM -->
+
+        ${blueprintRoom("20", 150, 300, 472, 190, "top")}
+
+
+        <!-- CONTROL ROOM -->
+
+        ${blueprintRoom("18", 622, 300, 236, 65, "left")}
+
+
+        <!-- SERVICE AREA -->
+
+        ${blueprintRoom("19", 622, 365, 236, 125, "left")}
+
+
+        <!-- BOTTOM ROW CLASSROOMS -->
+
+        ${blueprintRoom("307", 858, 300, 236, 190, "top")}
+
+        ${blueprintRoom("305", 1094, 300, 236, 190, "top")}
+
+        ${blueprintRoom("303", 1330, 300, 236, 190, "top")}
+
+        ${blueprintRoom("301", 1566, 300, 237, 190, "top")}
+
+
+        <!-- COMPUTER LABORATORY 1 -->
+
+        ${blueprintRoom("ROOM 1", 1803, 300, 237, 190, "top")}
+
+
+        <!-- LEFT STAIR LANDING -->
+
+        <div class="second-floor-landing landing-left"></div>
+
+
+        <!-- RIGHT STAIR LANDING -->
+
+        <div class="second-floor-landing landing-right"></div>
+
+
+        <!-- LEFT STAIRS -->
+
+        <div class="blueprint-stairs second-left-stairs">
+
+          <div class="stair-lines">
+            <div class="stair-divider"></div>
+          </div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+
+        <!-- RIGHT STAIRS -->
+
+        <div class="blueprint-stairs second-right-stairs">
+
+          <div class="stair-lines">
+            <div class="stair-divider"></div>
+          </div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- SCROLL CONTROLS -->
+
+    <div class="floor-scroll-controls">
+
+      <button type="button"
+              class="floor-scroll-button"
+              id="floorScrollLeft">
+        ◀
+      </button>
+
+      <input type="range"
+             id="floorScrollRange"
+             min="0"
+             max="1000"
+             value="0">
+
+      <button type="button"
+              class="floor-scroll-button"
+              id="floorScrollRight">
+        ▶
+      </button>
+
+    </div>
+
+
+    <!-- FLOOR PLAN NOTE -->
+
+    <div class="floor-plan-note">
+
+      <span>ⓘ</span>
+
+      <span>
+        Scroll left or right to explore the entire floor plan.
+        <strong>Click a room to see its details.</strong>
+      </span>
+
+    </div>
+
+  `;
+
+}
+/* ==================================================
+   OLD BUILDING - FOURTH FLOOR BLUEPRINT
+================================================== */
+
+function renderFourthFloorBlueprint() {
+
+  const floor = buildings[currentBuilding].floors[currentFloor];
+
+  function room(number, x, y, width, height, door) {
+
+    const item = floor.rooms.find(
+      r => r.number === number
+    );
+
+    if (!item) return "";
+
+    const isUtility = item.status === "utility";
+
+    const isFitnessRoom =
+      number === "4FR01" ||
+      number === "4FR02";
+
+    return `
+      <button
+        type="button"
+        class="blueprint-room ${item.status} door-${door}"
+        data-room="${item.number}"
+        title="${item.name}"
+        style="
+          left: ${x}px;
+          top: ${y}px;
+          width: ${width}px;
+          height: ${height}px;
+        "
+      >
+
+        ${isUtility ? `
+
+          <strong class="blueprint-room-number">
+            ${item.name}
+          </strong>
+
+          ${isFitnessRoom ? `
+            <span class="blueprint-room-name">
+              Gym Equipment
+            </span>
+          ` : ""}
+
+        ` : `
+
+          <strong class="blueprint-room-number">
+            ${item.number}
+          </strong>
+
+          ${Number(number) <= 406 ? `
+            <span class="blueprint-room-name">
+              RM EDUC
+            </span>
+          ` : ""}
+
+        `}
+
+      </button>
+    `;
+  }
+
+  return `
+
+    <div class="floor-plan-scroll"
+         id="floorPlanScroll"
+         tabindex="0">
+
+      <div class="blueprint-canvas fourth-floor-canvas">
+
+        <!-- BUILDING OUTLINE -->
+
+        <div class="fourth-floor-outline"></div>
+
+
+        <!-- HALLWAY -->
+
+        <div class="fourth-floor-hallway">
+          <span>HALLWAY</span>
+        </div>
+
+
+        <!-- TOP ROW: COMFORT ROOMS -->
+
+        ${room("4CR01", 20, 30, 90, 185, "bottom")}
+        ${room("4CR02", 110, 30, 90, 185, "bottom")}
+
+
+        <!-- TOP FITNESS ROOM -->
+
+        ${room("4FR01", 200, 30, 180, 185, "bottom")}
+
+
+        <!-- TOP ROW CLASSROOMS -->
+
+        ${room("413", 380, 30, 180, 185, "bottom")}
+        ${room("411", 560, 30, 180, 185, "bottom")}
+        ${room("409", 740, 30, 180, 185, "bottom")}
+        ${room("407", 920, 30, 180, 185, "bottom")}
+
+        ${room("406", 1100, 30, 180, 185, "bottom")}
+        ${room("404", 1280, 30, 180, 185, "bottom")}
+        ${room("402", 1460, 30, 180, 185, "bottom")}
+
+
+        <!-- STOCK ROOM -->
+
+        ${room("4ST01", 1640, 30, 180, 185, "bottom")}
+
+
+        <!-- LEFT STAIRS -->
+
+        <div class="fourth-floor-stairs"
+             style="
+               left:20px;
+               top:360px;
+               width:180px;
+               height:125px;
+             ">
+
+          <div class="fourth-stair-lines"></div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+
+        <!-- BOTTOM FITNESS ROOM -->
+
+        ${room("4FR02", 200, 300, 180, 185, "top")}
+
+
+        <!-- BOTTOM ROW CLASSROOMS -->
+
+        ${room("414", 380, 300, 180, 185, "top")}
+        ${room("412", 560, 300, 180, 185, "top")}
+        ${room("410", 740, 300, 180, 185, "top")}
+        ${room("408", 920, 300, 180, 185, "top")}
+
+        ${room("405", 1100, 300, 180, 185, "top")}
+        ${room("403", 1280, 300, 180, 185, "top")}
+        ${room("401", 1460, 300, 180, 185, "top")}
+
+
+        <!-- RIGHT STAIRS -->
+
+  <div class="fourth-floor-stairs"
+      style="
+        left:1640px;
+        top:360px;
+        width:180px;
+        height:125px;
+      ">
+
+          <div class="fourth-stair-lines"></div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- SCROLL CONTROLS -->
+
+    <div class="floor-scroll-controls">
+
+      <button
+        type="button"
+        class="floor-scroll-button"
+        id="floorScrollLeft">
+        ◀
+      </button>
+
+      <input
+        type="range"
+        id="floorScrollRange"
+        min="0"
+        max="1000"
+        value="0">
+
+      <button
+        type="button"
+        class="floor-scroll-button"
+        id="floorScrollRight">
+        ▶
+      </button>
+
+    </div>
+
+
+    <!-- FLOOR PLAN NOTE -->
+
+    <div class="floor-plan-note">
+
+      <span>
+        Scroll left or right to explore the entire floor plan.
+        <strong>Click a room to see its details.</strong>
+      </span>
+
+    </div>
+
+  `;
+}
+
+/* ==================================================
+   OLD BUILDING - FIFTH FLOOR BLUEPRINT
+================================================== */
+
+function renderFifthFloorBlueprint() {
+
+  return `
+
+    <div class="floor-plan-scroll"
+         id="floorPlanScroll"
+         tabindex="0">
+
+      <div class="blueprint-canvas fifth-floor-canvas">
+
+        <!-- EXTERIOR TERRACE -->
+
+        <div class="fifth-floor-terrace">
+
+          <span>TERRACE</span>
+
+        </div>
+
+
+        <!-- MAIN GYMNASIUM -->
+
+        <button
+          type="button"
+          class="fifth-floor-gymnasium"
+          data-room="501"
+          title="Gymnasium"
+        >
+
+          <strong>GYMNASIUM</strong>
+
+        </button>
+
+
+        <!-- TERRACE ENTRANCE DOOR -->
+
+        <div class="fifth-terrace-door">
+
+          <div class="fifth-door-swing"></div>
+
+        </div>
+
+
+        <!-- LEFT STAIRS -->
+
+        <div class="fifth-floor-stairs"
+             style="
+               left: 120px;
+               top: 380px;
+               width: 180px;
+               height: 140px;
+             ">
+
+          <div class="fifth-stair-lines"></div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+
+        <!-- RIGHT STAIRS -->
+
+        <div class="fifth-floor-stairs"
+             style="
+               left: 1640px;
+               top: 380px;
+               width: 180px;
+               height: 140px;
+             ">
+
+          <div class="fifth-stair-lines"></div>
+
+          <span>STAIRS</span>
+
+        </div>
+
+
+        <!-- BOYS CR -->
+
+        <div class="fifth-floor-utility"
+             style="
+               left: 1640px;
+               top: 40px;
+               width: 90px;
+               height: 140px;
+             ">
+
+          <strong>CR</strong>
+
+          <span>BOYS</span>
+
+        </div>
+
+
+        <!-- GIRLS CR -->
+
+        <div class="fifth-floor-utility"
+             style="
+               left: 1730px;
+               top: 40px;
+               width: 90px;
+               height: 140px;
+             ">
+
+          <strong>CR</strong>
+
+          <span>GIRLS</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- SCROLL CONTROLS -->
+
+    <div class="floor-scroll-controls">
+
+      <button
+        type="button"
+        class="floor-scroll-button"
+        id="floorScrollLeft"
+      >
+        ◀
+      </button>
+
+      <input
+        type="range"
+        id="floorScrollRange"
+        min="0"
+        max="1000"
+        value="0"
+      >
+
+      <button
+        type="button"
+        class="floor-scroll-button"
+        id="floorScrollRight"
+      >
+        ▶
+      </button>
+
+    </div>
+
+
+    <!-- FLOOR PLAN NOTE -->
+
+    <div class="floor-plan-note">
+
+      <span>ⓘ</span>
+
+      <span>
+        Scroll left or right to explore the entire floor plan.
+        <strong>Click the gymnasium to see its details.</strong>
+      </span>
+
+    </div>
+
+  `;
+
+}
+
+
+/* ==================================================
+   NEW BUILDING - ALL FLOOR BLUEPRINTS
+================================================== */
+
+function renderNewBuildingBlueprint() {
+
+  const floor = buildings[currentBuilding]
+    .floors[currentFloor];
+
+  /* POSITION HELPER */
+
+  function position(x, y, w, h) {
+    return `
+      left: ${x}px;
+      top: ${y}px;
+      width: ${w}px;
+      height: ${h}px;
+    `;
+  }
+
+  /* ROOM COMPONENT */
+
+  function room(label, x, y, w, h, door = "", type = "") {
+
+    const plainName = label
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    const normalize = value => String(value || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+
+    const item = floor.rooms.find(r =>
+      normalize(r.name) === normalize(plainName) ||
+      normalize(r.number) === normalize(plainName) ||
+      normalize("Room " + r.number) === normalize(plainName)
+    );
+
+    const tag = item ? "button" : "div";
+
+    return `
+      <${tag}
+        class="nb-room
+          ${type}
+          ${item ? item.status : ""}
+          ${door ? "nb-door-" + door : ""}"
+        ${item
+          ? `type="button"
+             data-room="${escapeHTML(item.number)}"`
+          : ""}
+        style="${position(x, y, w, h)}"
+        title="${escapeHTML(plainName)}"
+      >
+        <span class="nb-room-label">
+          ${label}
+        </span>
+      </${tag}>
+    `;
+  }
+
+  /* OPEN AREA COMPONENT */
+
+  function area(label, x, y, w, h, type = "") {
+    return `
+      <div class="nb-area ${type}"
+           style="${position(x, y, w, h)}">
+        <span>${label}</span>
+      </div>
+    `;
+  }
+
+  /* COMMON LEFT SIDE */
+
+  function leftSide() {
+    return `
+
+      ${room(
+        "Elevator",
+        20, 20, 180, 120,
+        "right-center", "nb-utility"
+      )}
+
+      ${room(
+        "CR",
+        20, 140, 130, 100,
+        "right-center", "nb-utility"
+      )}
+
+      ${currentFloor === 1 || currentFloor === 2
+  ? `
+    <div class="nb-solid-wall"
+         style="${position(200, 340, 60, 140)}">
+    </div>
+  `
+  : ""
+}
+
+      <div class="nb-stairs"
+           style="${position(20, 340, 180, 140)}">
+
+        <div class="nb-stair-lines"></div>
+
+        <span>STAIRS</span>
+
+      </div>
+
+    `;
+  }
+
+  /* FIRE EXIT */
+
+  function fireExit() {
+    return `
+      <div class="nb-fire-exit"
+           style="${position(1120, 155, 55, 190)}">
+        <span>FIRE EXIT</span>
+      </div>
+    `;
+  }
+
+  let layout = "";
+
+  /* ==================================================
+     GROUND FLOOR
+  ================================================== */
+
+  if (currentFloor === 0) {
+
+    layout = `
+
+      ${leftSide()}
+
+      ${area(
+        "PARKING LOT",
+        220, 20, 900, 460,
+        "nb-parking"
+      )}
+
+    `;
+  }
+
+  /* ==================================================
+     SECOND FLOOR
+  ================================================== */
+
+  else if (currentFloor === 1) {
+
+    layout = `
+
+      ${leftSide()}
+
+      ${area(
+        "HALLWAY",
+        200, 20, 750, 210,
+        "nb-hallway"
+      )}
+
+      <!-- UPPER RIGHT CR -->
+
+      ${room(
+        "CR",
+        950, 20, 170, 180,
+        "left-center", "nb-utility"
+      )}
+
+      <!-- STORAGE ROOM -->
+
+      ${room(
+        "Storage<br>Room",
+        260, 200, 230, 280,
+        "top"
+      )}
+
+      <!-- KITCHEN LABORATORY 1 -->
+
+      ${room(
+        "Kitchen<br>Laboratory 1",
+        490, 200, 290, 280,
+        "top-double"
+      )}
+
+      <!-- KITCHEN LABORATORY 2 -->
+
+      ${room(
+        "Kitchen<br>Laboratory 2",
+        780, 200, 340, 280,
+        "top-left"
+      )}
+
+    `;
+  }
+
+  /* ==================================================
+     THIRD FLOOR
+  ================================================== */
+
+  else if (currentFloor === 2) {
+
+    layout = `
+
+      ${leftSide()}
+
+      ${area(
+        "HALLWAY",
+        200, 20, 750, 210,
+        "nb-hallway"
+      )}
+
+      <!-- UPPER RIGHT CR -->
+
+      ${room(
+        "CR",
+        950, 20, 170, 180,
+        "left-center", "nb-utility"
+      )}
+
+      <!-- SHARED ADMINISTRATION OFFICE -->
+
+      ${room(
+        `Administration &amp;<br>
+         Support Service Unit
+
+         <span class="nb-office-divider"></span>
+
+         Property<br>
+         Management Unit`,
+
+        260, 200, 320, 280,
+        "top", "nb-office"
+      )}
+
+      <!-- COMPUTER LABORATORY 4 -->
+
+      ${room(
+        "Computer<br>Laboratory 4",
+        580, 200, 270, 280,
+        "top-double"
+      )}
+
+      <!-- COMPUTER LABORATORY 5 -->
+
+      ${room(
+        "Computer<br>Laboratory 5",
+        850, 200, 270, 280,
+        "top-left"
+      )}
+
+    `;
+  }
+
+  /* ==================================================
+     FOURTH FLOOR
+  ================================================== */
+
+  else if (currentFloor === 3) {
+
+    layout = `
+
+      ${leftSide()}
+
+      <!-- TOP ROW -->
+
+      ${room(
+        "Room 405",
+        400, 20, 420, 150,
+        "bottom"
+      )}
+
+      ${room(
+        "Room 404",
+        820, 20, 300, 150,
+        "bottom-left"
+      )}
+
+      <!-- CENTRAL HALLWAY -->
+
+      ${area(
+        "HALLWAY",
+        200, 170, 920, 170,
+        "nb-hallway"
+      )}
+
+      <!-- BOTTOM ROW -->
+
+      ${room(
+        "Room 401",
+        200, 340, 300, 140,
+        "top"
+      )}
+
+      ${room(
+        "Room 402",
+        500, 340, 310, 140,
+        "top"
+      )}
+
+      ${room(
+        "Room 403",
+        810, 340, 310, 140,
+        "top-left"
+      )}
+
+      ${fireExit()}
+
+    `;
+  }
+
+  /* ==================================================
+     FIFTH FLOOR
+  ================================================== */
+
+  else if (currentFloor === 4) {
+
+    layout = `
+
+      ${leftSide()}
+
+      <!-- LARGE GYMNASIUM -->
+
+      ${area(
+        "GYMNASIUM",
+        200, 20, 750, 460,
+        "nb-gymnasium"
+      )}
+
+      <!-- GIRLS CR -->
+
+      ${room(
+        "Girls' CR",
+        950, 20, 170, 120,
+        "left", "nb-utility"
+      )}
+
+      <!-- STOCK ROOM -->
+
+      ${room(
+        "Stock Room",
+        950, 140, 170, 100,
+        "left", "nb-utility"
+      )}
+
+      <!-- BOYS CR -->
+
+      ${room(
+        "Boys' CR",
+        950, 320, 170, 160,
+        "left-top", "nb-utility"
+      )}
+
+      ${fireExit()}
+
+    `;
+  }
+
+  /* ==================================================
+     FINAL FLOOR PLAN OUTPUT
+  ================================================== */
+
+  return `
+
+    <div class="floor-plan-scroll nb-scroll"
+         id="floorPlanScroll"
+         tabindex="0">
+
+      <div class="nb-canvas">
+
+        <div class="nb-outline"></div>
+
+        ${layout}
+
+      </div>
+
+    </div>
+
+    <!-- SCROLL CONTROLS -->
+
+    <div class="floor-scroll-controls">
+
+      <button type="button"
+              class="floor-scroll-button"
+              id="floorScrollLeft">
+        ◀
+      </button>
+
+      <input type="range"
+             id="floorScrollRange"
+             min="0"
+             max="1000"
+             value="0">
+
+      <button type="button"
+              class="floor-scroll-button"
+              id="floorScrollRight">
+        ▶
+      </button>
+
+    </div>
+
+    <div class="floor-plan-note">
+
+      <span>
+        Scroll left or right to explore
+        the entire floor plan.
+        <strong>
+          Click a linked room to see its details.
+        </strong>
+      </span>
+
+    </div>
+
+  `;
+}

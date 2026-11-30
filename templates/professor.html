@@ -9,7 +9,7 @@
 </head>
 
 <body>
-    <div id="app">
+    <div id="app" class="app">
         <header class="header">
             <div class="header-left">
                 <button id="menuBtn" class="icon-button" aria-label="Toggle navigation"
@@ -21,7 +21,7 @@
             </div>
             
             <div class="header-brand">
-                <img src="cvsu logo.png" alt="CvSU background" onerror="this.style.display='none'">
+                <img src="{{ url_for('static', filename='cvsu logo.png') }}" alt="CvSU background" onerror="this.style.display='none'">
                 <div><strong>CvSU</strong><small>CAMPUS ROOM LOCATOR</small></div>
             </div>
             
@@ -65,6 +65,6 @@
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+    <script>window.CURRENT_USER = JSON.parse('{{ user|tojson }}');</script>
 </body>
 </html>
