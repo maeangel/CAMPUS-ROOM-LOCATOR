@@ -5,7 +5,7 @@ from flask import Flask, render_template, request, flash, redirect, url_for, ses
 from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
-app.secret_key = 'cvsu_bacoor2026'
+app.secret_key = os.environ.get('cvsu_bacoor2026', "dev-only-key-change-me")
 
 # Always use the campus.db that sits next to app.py
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "campus.db")
@@ -98,4 +98,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
