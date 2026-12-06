@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Room Locator | CvSU Bacoor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+
+<body>
+    <div id="app" class="app">
+        <header class="header">
+            <div class="header-left">
+                <button id="menuBtn" class="icon-button" aria-label="Toggle navigation"
+                aria-expanded="true">☰</button>
+                <div class="clock">
+                    <strong id="liveClock">--:--</strong>
+                    <small id="liveDate"></small>
+                </div>
+            </div>
+            
+            <div class="header-brand">
+                <img src="{{ url_for('static', filename='cvsu_logo.png') }}" alt="CvSU background" onerror="this.style.display='none'">
+                <div><strong>CvSU</strong><small>CAMPUS ROOM LOCATOR</small></div>
+            </div>
+            
+            <div class="header-right">
+                <span id="headerName"></span>
+                <button id="profileBtn" class="avatar" aria-label="User menu">👤</button>
+                <div id="profileMenu" class="profile-menu hidden">
+                    <strong id="profileName"></strong>
+                    <small id="profileRole"></small>
+                    <button data-page="profile">My Profile</button>
+                    <button id="logoutBtn">Sign Out</button>
+                </div>
+            </div>
+        </header>
+        
+        <aside id="sidebar" class="sidebar">
+            <button class="nav active" data-page="home"><span>⌂</span> Home</button>
+            <button class="nav" data-page="schedule"><span>▦</span> My Schedule</button>
+            <button class="nav" data-page="map"><span>◇</span> Campus Map</button>
+            <button class="nav" data-page="professor" id="professorNav">
+                <span>♙</span> Professor Request
+            </button>
+            <button class="nav" data-page="help"><span>?</span> Help & Support</button>
+            
+            <div class="side-bottom">
+                <strong>YOUR CAMPUS, SIMPLIFIED.</strong>
+                <p>Find rooms and navigate with confidence.</p>
+            </div>
+        </aside>
+        
+        <div id="scrim" class="scrim hidden"></div>
+        <main id="content" class="content"></main>
+    </div>
+    
+    <!-- SHARED POPUP -->
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true"
+    aria-labelledby="modalTitle">
+        <div class="modal-panel">
+            <button id="closeModal" class="modal-close" aria-label="Close popup">×</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>window.CURRENT_USER = JSON.parse('{{ user|tojson }}');</script>
+</body>
+</html>
