@@ -640,7 +640,7 @@ function renderPage(page) {
 
   if (page === "home") renderHome();
 
-  else if (page === "map") renderMap();
+  else if (page === "map") loadRoomStatuses().then(renderMap);
 
   else if (page === "professor") renderProfessor();
 
@@ -1554,6 +1554,10 @@ function showRoomDetails(
   if (!room) return;
 
 
+  const canToggle =
+    currentUser?.role === "Professor" &&
+    isClassroom(room.building, room.status);
+
   modalBody.innerHTML = `
 
     <h2 id="modalTitle">Room Details</h2>
@@ -1577,63 +1581,53 @@ function showRoomDetails(
     </div>
 
     <div class="detail-line">
-
       <strong>Room Number:</strong>
-
       ${escapeHTML(room.number)}
-
     </div>
 
     <div class="detail-line">
-
       <strong>Room Name:</strong>
-
       ${escapeHTML(room.name)}
-
     </div>
 
     <div class="detail-line">
-
       <strong>Building:</strong>
-
       ${escapeHTML(room.building)}
-
     </div>
 
     <div class="detail-line">
-
       <strong>Floor:</strong>
-
       ${escapeHTML(room.floor)}
-
     </div>
 
     <div class="detail-line">
-
       <strong>Status:</strong>
-
       ${capitalize(room.status)}
-
     </div>
 
     <p class="muted">
-
       This is the room information.
-
       Confirm actual room availability with campus personnel.
-
     </p>
 
-    <button class="btn primary full" id="roomClose">
+    ${canToggle ? `
+      <button class="btn primary full" id="roomToggle">
+        ${room.status === "occupied"
+          ? "Mark as Available"
+          : "Mark as Occupied"}
+      </button>
+      <p id="roomToggleError" class="error"></p>
+    ` : ""}
 
+    <button class="btn light full" id="roomClose">
       Close
-
     </button>
 
   `;
 
-
   openModal();
+
+  $("#roomToggle")?.addEventListener("click", () => toggleRoom(room));
 
   $("#roomClose").addEventListener(
     "click",
@@ -2551,6 +2545,97 @@ function getAllRooms() {
 
 }
 
+/* ==================================================
+   ROOM AVAILABILITY (TOGGLE)
+================================================== */
+
+function isClassroom(buildingName, status) {
+  return buildingName !== "CAMPUS GROUNDS" &&
+    (status === "available" || status === "occupied");
+}
+
+function roomKey(building, floor, number) {
+  return `${building}|${floor}|${number}`;
+}
+
+async function loadRoomStatuses() {
+
+  let occupied = new Set();
+
+  try {
+    const res = await fetch("/api/room-status");
+    if (!res.ok) return;
+    const rows = await res.json();
+    occupied = new Set(
+      rows.map(r => roomKey(r.building, r.floor, r.room_number))
+    );
+  } catch {
+    return;
+  }
+
+  buildings.forEach(building => {
+    building.floors.forEach(floor => {
+      floor.rooms.forEach(room => {
+
+        if (!isClassroom(building.name, room.status)) return;
+
+        room.status = occupied.has(
+          roomKey(building.name, floor.name, room.number)
+        ) ? "occupied" : "available";
+
+      });
+    });
+  });
+}
+
+async function toggleRoom(room) {
+
+  const makeOccupied = room.status !== "occupied";
+  const button = $("#roomToggle");
+  const error = $("#roomToggleError");
+
+  button.disabled = true;
+  error.textContent = "";
+
+  try {
+    const res = await fetch("/api/room-status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        building: room.building,
+        floor: room.floor,
+        room_number: room.number,
+        occupied: makeOccupied
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      error.textContent = err.error || "Could not update this room.";
+      button.disabled = false;
+      return;
+    }
+  } catch {
+    error.textContent = "Could not reach the server.";
+    button.disabled = false;
+    return;
+  }
+
+  const target = buildings
+    .find(b => b.name === room.building)
+    ?.floors.find(f => f.name === room.floor)
+    ?.rooms.find(r => r.number === room.number);
+
+  if (target) target.status = makeOccupied ? "occupied" : "available";
+
+  closeModal();
+
+  const scrollLeft = $("#floorPlanScroll")?.scrollLeft || 0;
+  renderMap();
+  const area = $("#floorPlanScroll");
+  if (area) area.scrollLeft = scrollLeft;
+}
+
 
 /* ==================================================
    UTILITIES
@@ -2684,7 +2769,7 @@ function startClock() {
    and floor.
 ================================================== */
 
-function restoreSession() {
+async function restoreSession() {
 
   // LOGIN PAGE (index.html)
 
@@ -2774,7 +2859,9 @@ function restoreSession() {
 
     );
 
-  renderPage(savedPage);
+    await loadRoomStatuses();
+
+    renderPage(savedPage);
 
 }
 

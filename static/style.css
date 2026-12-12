@@ -4606,3 +4606,15 @@ button.cg-room:hover {
 
 }
 
+.blueprint-room.occupied,
+.room-tile.occupied,
+.nb-room.occupied {
+  background: #fde2e2;
+  border-color: #d64545;
+  color: #7a1f1f;
+}
+
+.map-status.occupied {
+  background: #fde2e2;
+  color: #a12a2a;
+}

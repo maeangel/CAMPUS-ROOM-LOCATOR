@@ -11,27 +11,13 @@ CREATE TABLE IF NOT EXISTS users (
     department TEXT DEFAULT "-"
 );
 
-CREATE TABLE IF NOT EXISTS buildings (
-    building_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    building_name TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS floors (
-    floor_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    building_id INTEGER NOT NULL,
-    floor_number INTEGER NOT NULL,
-    FOREIGN KEY (building_id)
-        REFERENCES buildings(building_id)
-);
-
-CREATE TABLE IF NOT EXISTS rooms (
-    rooms_ID INTEGER PRIMARY KEY AUTOINCREMENT,
-    floor_id INTEGER NOT NULL,
+CREATE TABLE IF NOT EXISTS old_building_rooms (
+    room_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    floor INTEGER NOT NULL,
     room_number TEXT,
-    room_type TEXT NOT NULL,
+    room_name TEXT NOT NULL,
     room_status TEXT,
-    FOREIGN KEY (floor_id)
-        REFERENCES floors(floor_id)
+    room_type TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS registrations (
@@ -42,4 +28,14 @@ CREATE TABLE IF NOT EXISTS registrations (
     passwords TEXT NOT NULL,
     roles TEXT NOT NULL DEFAULT "To be assigned",
     status_ TEXT NOT NULL DEFAULT "Pending"
-)
+);
+
+CREATE TABLE IF NOT EXISTS room_availability (
+    building TEXT NOT NULL,
+    floor TEXT NOT NULL,
+    room_number TEXT NOT NULL,
+    is_occupied INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (building, floor, room_number)
+);

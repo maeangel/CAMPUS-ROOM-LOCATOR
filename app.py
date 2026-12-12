@@ -40,6 +40,15 @@ def registrar_api(view):
         return view(*args, **kwargs)
     return wrapper
 
+def professor_api(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        user = session.get("user")
+        if not user or user["role"] != "Professor":
+            return jsonify(error="Only professors can change room status."), 403
+        return view(*args, **kwargs)
+    return wrapper
+
 @app.after_request
 def no_cache(response):
     # so the Back button can't show a protected page after logout
@@ -189,6 +198,53 @@ def account_approved(registration_id):
 def account_declined(registration_id):
     with db_connection() as cn:
         cn.execute("UPDATE registrations SET status_ = ? WHERE registration_id = ? AND status_ = ?", ("Declined", registration_id, "Pending"))
+    return jsonify(ok=True)
+
+@app.route("/api/room-status", methods=["GET"])
+def api_room_status():
+    if not session.get("user"):
+        return jsonify(error="Not logged in."), 401
+
+    with db_connection() as cn:
+        rows = cn.execute(
+            "SELECT building, floor, room_number FROM room_availability WHERE is_occupied = 1"
+        ).fetchall()
+
+    return jsonify([
+        {
+            "building": r["building"],
+            "floor": r["floor"],
+            "room_number": r["room_number"]
+        }
+        for r in rows
+    ])
+
+
+@app.route("/api/room-status", methods=["POST"])
+@professor_api
+def api_set_room_status():
+    data = request.get_json(silent=True) or {}
+    building = (data.get("building") or "").strip()
+    floor = (data.get("floor") or "").strip()
+    room_number = (data.get("room_number") or "").strip()
+    occupied = data.get("occupied")
+
+    if not building or not floor or not room_number or not isinstance(occupied, bool):
+        return jsonify(error="Invalid room data."), 400
+
+    with db_connection() as cn:
+        cn.execute(
+            """INSERT INTO room_availability
+                   (building, floor, room_number, is_occupied, updated_by)
+               VALUES (?, ?, ?, ?, ?)
+               ON CONFLICT(building, floor, room_number) DO UPDATE SET
+                   is_occupied = excluded.is_occupied,
+                   updated_by = excluded.updated_by,
+                   updated_at = CURRENT_TIMESTAMP""",
+            (building, floor, room_number,
+             1 if occupied else 0, session["user"]["email"])
+        )
+
     return jsonify(ok=True)
         
 

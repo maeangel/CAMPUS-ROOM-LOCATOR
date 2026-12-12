@@ -14,7 +14,6 @@ connection.execute("PRAGMA foreign_keys = ON")
 # Schema.sql connection
 with open(os.path.join(BASE_DIR, "schema.sql"), "r") as file:
     connection.executescript(file.read())
-
 # Insert Values (first_name, last_name, email, passwords, roles)
 users = [
     ("Ethan", "Marcelo", "ethan.marcelo.student@gmail.com", generate_password_hash("Marcelo1234"), "Student"),
@@ -24,6 +23,7 @@ users = [
     ("Nathaniel", "Cruz", "nathaniel.cruz.prof@gmail.com", generate_password_hash("Cruz1234"), "Professor"),
     ("Mariel", "Torres", "mariel.torres.registrar@gmail.com", generate_password_hash("Torres1234"), "Registrar")
 ]
+
 
 connection.executemany(
     "INSERT OR IGNORE INTO users (first_name, last_name, email, passwords, roles) VALUES (?, ?, ?, ?, ?)", users
