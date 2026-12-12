@@ -24,7 +24,6 @@ users = [
     ("Mariel", "Torres", "mariel.torres.registrar@gmail.com", generate_password_hash("Torres1234"), "Registrar")
 ]
 
-
 connection.executemany(
     "INSERT OR IGNORE INTO users (first_name, last_name, email, passwords, roles) VALUES (?, ?, ?, ?, ?)", users
 )
