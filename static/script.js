@@ -8,9 +8,13 @@ const modal = $("#modal");
 const modalBody = $("#modalBody");
 
 let currentUser = null;
+let studentAccounts = [];
+let professorAccounts = [];
+let registrarAccounts = [];
 let currentBuilding = 0;
 let currentFloor = 0;
 let professorTab = "rooms";
+let registrarTab = "Pending";
 let termsAccepted = false;
 let clockInterval = null;
 
@@ -604,6 +608,7 @@ function renderPage(page) {
     "home",
     "map",
     "professor",
+    "registrar",
     "schedule",
     "help",
     "profile"
@@ -620,6 +625,13 @@ function renderPage(page) {
 
     page = "home";
 
+  } else if (
+    page === "registrar" &&
+    currentUser.role !== "Registrar"
+  ) {
+
+    page = "home"
+
   }
 
   sessionStorage.setItem("currentPage", page);
@@ -631,6 +643,8 @@ function renderPage(page) {
   else if (page === "map") renderMap();
 
   else if (page === "professor") renderProfessor();
+
+  else if (page === "registrar") renderRegistrar();
 
   else if (page === "schedule") renderSchedule();
 
@@ -2753,11 +2767,10 @@ function restoreSession() {
 
     sessionStorage.getItem("currentPage") ||
 
-    (currentUser.role === "Professor"
-
-      ? "professor"
-
-      : "home"
+    (
+      currentUser.role === "Professor" ? "professor" :
+      currentUser.role === "Registrar" ? "registrar" :  
+      "home"
 
     );
 
@@ -3896,3 +3909,1584 @@ function renderNewBuildingBlueprint() {
 
   `;
 }
+
+function renderCampusGroundsBlueprint() {
+
+  // CLICKABLE ROOMS AND FACILITIES
+  const room = (
+    id, label, x, y, w, h, color,
+    fontSize = 8
+  ) => `
+    <rect
+      data-room="${id}"
+      x="${x}"
+      y="${y}"
+      width="${w}"
+      height="${h}"
+      fill="${color}"
+      stroke="#294b3c"
+      stroke-width="1"
+      style="cursor:pointer;"
+    />
+
+    <text
+      x="${x + w / 2}"
+      y="${y + h / 2}"
+      font-size="${fontSize}"
+      dominant-baseline="middle"
+      pointer-events="none"
+    >
+      ${label}
+    </text>
+  `;
+
+  return `
+    <div style="
+      width:100%;
+      min-width:0;
+      overflow-x:auto;
+    ">
+
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 960 370"
+        width="100%"
+        style="
+          display:block;
+          min-width:960px;
+          height:auto;
+          font-family:inherit;
+        "
+      >
+
+        <!-- BACKGROUND -->
+
+        <rect
+          x="4" y="35"
+          width="952" height="330"
+          rx="8"
+          fill="#f7f6ef"
+          stroke="#c5d5c8"
+        />
+
+        <text
+          x="8" y="22"
+          font-size="15"
+          font-weight="600"
+          fill="#103d28"
+        >
+          Campus Grounds Plan
+        </text>
+
+
+        <!-- CURVED PATHWAY -->
+
+        <path
+          d="M175 115 H75 Q28 115 28 162 V290"
+          fill="none"
+          stroke="#294b3c"
+          stroke-width="30"
+        />
+
+        <path
+          d="M175 115 H75 Q28 115 28 162 V290"
+          fill="none"
+          stroke="#eeeee8"
+          stroke-width="27"
+        />
+
+        <path
+          d="M175 115 H75 Q28 115 28 162 V290"
+          fill="none"
+          stroke="#82978b"
+          stroke-width="1"
+          stroke-dasharray="5 5"
+        />
+
+
+        <g
+          font-size="8"
+          font-weight="bold"
+          fill="#103d28"
+          text-anchor="middle"
+        >
+
+          <!-- FIRST EXIT -->
+
+          <rect
+            x="165" y="90"
+            width="20" height="50"
+            fill="#e1eedb"
+            stroke="#294b3c"
+          />
+
+          <text
+            transform="translate(175 115) rotate(90)"
+            dominant-baseline="middle"
+          >
+            EXIT
+          </text>
+
+
+          <!-- SECOND EXIT -->
+
+          <rect
+            x="14" y="290"
+            width="27" height="50"
+            fill="#e1eedb"
+            stroke="#294b3c"
+          />
+
+          <text
+            transform="translate(27 315) rotate(90)"
+            dominant-baseline="middle"
+          >
+            EXIT
+          </text>
+
+
+          <!-- FIRST GUARD POST -->
+
+          ${room(
+            "CG-G01", "GUARD",
+            190, 100, 38, 23,
+            "#d5e8ef"
+          )}
+
+
+          <!-- STORAGE ROOMS -->
+
+          ${room(
+            "CG-S01", "STORAGE",
+            235, 55, 56, 55,
+            "#d5e8ef", 7
+          )}
+
+          ${room(
+            "CG-S02", "STORAGE",
+            291, 55, 56, 55,
+            "#d5e8ef", 7
+          )}
+
+
+          <!-- OLD CLINIC -->
+
+          ${room(
+            "CG-CL", "OLD CLINIC",
+            347, 55, 56, 55,
+            "#e8dff4", 7
+          )}
+
+
+          <!-- CLASSROOMS 107 TO 101 -->
+
+          ${room(
+            "107", "107",
+            403, 55, 56, 55,
+            "#d4efda", 12
+          )}
+
+          ${room(
+            "106", "106",
+            459, 55, 56, 55,
+            "#d4efda", 12
+          )}
+
+          ${room(
+            "105", "105",
+            515, 55, 56, 55,
+            "#d4efda", 12
+          )}
+
+          ${room(
+            "104", "104",
+            571, 55, 56, 55,
+            "#d4efda", 12
+          )}
+
+          ${room(
+            "103", "103",
+            627, 55, 56, 55,
+            "#d4efda", 12
+          )}
+
+          ${room(
+            "102", "102",
+            683, 55, 56, 55,
+            "#d4efda", 12
+          )}
+
+          ${room(
+            "101", "101",
+            739, 55, 56, 55,
+            "#d4efda", 12
+          )}
+
+
+          <!-- STORAGE ROOM -->
+
+          ${room(
+            "CG-S03", "STORAGE ROOM",
+            795, 55, 78, 55,
+            "#d5e8ef", 7
+          )}
+
+
+          <!-- GUARD IN FRONT OF STORAGE -->
+
+          ${room(
+            "CG-G02", "GUARD",
+            808, 120, 53, 20,
+            "#d5e8ef"
+          )}
+
+
+          <!-- MAIN ENTRANCE -->
+
+          <rect
+            x="915" y="110"
+            width="23" height="68"
+            fill="#e1eedb"
+            stroke="#294b3c"
+          />
+
+          <text
+            transform="translate(927 144) rotate(90)"
+            dominant-baseline="middle"
+          >
+            ENTRANCE
+          </text>
+
+
+          <!-- HALLWAY LABEL -->
+
+          <text
+            x="525" y="155"
+            font-size="11"
+            letter-spacing="4"
+            fill="#718477"
+          >
+            HALLWAY
+          </text>
+
+          <text
+            x="110" y="112"
+            font-size="7"
+            fill="#718477"
+          >
+            PATHWAY
+          </text>
+
+
+          <!-- PARKING AREA -->
+
+          <rect
+            data-room="CG-P01"
+            x="53" y="140"
+            width="132" height="198"
+            rx="3"
+            fill="#d5e8ef"
+            stroke="#294b3c"
+            style="cursor:pointer;"
+          />
+
+
+          <!-- PARKING LINES -->
+
+          ${[170, 195, 220, 245, 270, 295]
+            .map(y => `
+              <path
+                d="M53 ${y} h32 M153 ${y} h32"
+                stroke="#82978b"
+                fill="none"
+                pointer-events="none"
+              />
+            `).join("")}
+
+
+          <text
+            x="119" y="240"
+            font-size="13"
+            pointer-events="none"
+          >
+            PARKING
+          </text>
+
+
+          <!-- OLD BUILDING -->
+
+          <rect
+            data-room="CG-OB"
+            x="185" y="180"
+            width="155" height="158"
+            fill="#d5e8ef"
+            stroke="#294b3c"
+            style="cursor:pointer;"
+          />
+
+          <text
+            x="262" y="250"
+            font-size="12"
+            pointer-events="none"
+          >
+            OLD BUILDING
+          </text>
+
+          <text
+            x="262" y="266"
+            pointer-events="none"
+          >
+            (CANTEEN / KITCHEN)
+          </text>
+
+
+          <!-- ENTRANCE TO OLD BUILDING -->
+
+          <text
+            transform="translate(370 259) rotate(-90)"
+            font-size="9"
+          >
+            ENTRANCE TO OLD BUILDING
+          </text>
+
+
+          <!-- GARDEN -->
+
+          ${room(
+            "CG-GD", "GARDEN",
+            400, 180, 120, 158,
+            "#e1eedb", 13
+          )}
+
+
+          <!-- STAGE -->
+
+          ${room(
+            "CG-ST", "STAGE",
+            520, 180, 65, 158,
+            "#ffead2", 12
+          )}
+
+
+          <!-- COURT -->
+
+          ${room(
+            "CG-CT", "COURT",
+            585, 180, 353, 158,
+            "#e8dff4", 16
+          )}
+
+        </g>
+
+      </svg>
+
+    </div>
+  `;
+}
+
+///SA CAMPUS OVERVIEW
+
+function renderCampusOverview() {
+
+  const panel = $("#buildingDetails");
+
+  const tree = (x, y) => `
+    <g transform="translate(${x} ${y})"
+       pointer-events="none">
+
+      <path
+        d="M-20 5
+           Q-28 -5 -20 -14
+           Q-24 -24 -12 -25
+           Q-7 -35 3 -27
+           Q15 -32 20 -20
+           Q30 -16 25 -5
+           Q30 7 17 13
+           Q10 23 0 15
+           Q-13 22 -20 5 Z"
+        fill="#72bf28"
+        stroke="#315d19"
+        stroke-width="2"
+      />
+
+      <path
+        d="M-4 8
+           Q-15 0 -8 -12
+           Q-12 -22 0 -24
+           Q8 -31 17 -23
+           Q29 -25 31 -12
+           Q39 -4 30 7
+           Q27 18 14 15
+           Q3 22 -4 8 Z"
+        fill="#8edc35"
+        stroke="#315d19"
+        stroke-width="2"
+      />
+
+    </g>
+  `;
+
+
+  const gate = (
+    x, y, width, height,
+    label, angle = 0
+  ) => `
+
+    <g transform="
+      translate(${x} ${y})
+      rotate(${angle})
+    ">
+
+      <rect
+        x="${-width / 2}"
+        y="${-height / 2}"
+        width="${width}"
+        height="${height}"
+        rx="17"
+        fill="#f4d85b"
+        stroke="#263c27"
+        stroke-width="2.5"
+      />
+
+      <rect
+        x="${-width / 2 + 7}"
+        y="${-height / 2 + 7}"
+        width="${width - 14}"
+        height="${height - 14}"
+        rx="11"
+        fill="${label === "Exit"
+          ? "#08663b"
+          : "#fff7e7"}"
+        stroke="#ffffff"
+        stroke-width="2"
+      />
+
+      <text
+        x="0"
+        y="1"
+        text-anchor="middle"
+        dominant-baseline="middle"
+        font-size="29"
+        font-weight="800"
+        fill="${label === "Exit"
+          ? "#ffffff"
+          : "#10452c"}"
+      >
+        ${label}
+      </text>
+
+    </g>
+  `;
+
+
+  panel.innerHTML = `
+
+    <div class="campus-overview-scroll">
+
+      <div class="campus-overview-layout">
+
+        <svg
+          class="co-map"
+          viewBox="0 0 1385 1088"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-label="Interactive Campus Overview"
+        >
+
+          <!-- BACKGROUND -->
+
+          <rect
+            width="1385"
+            height="1088"
+            fill="#faf5ed"
+          />
+
+
+          <!-- OUTER CAMPUS BOUNDARY -->
+
+          <path
+            d="
+              M90 78
+              H1288
+              Q1353 78 1353 145
+              V700
+              Q1353 866 1240 923
+              Q1180 956 1080 974
+              L362 1082
+              Q327 1089 309 1051
+              L28 413
+              Q-15 322 13 224
+              L53 124
+              Q67 78 90 78
+              Z
+            "
+            fill="#faf5ed"
+            stroke="#174b30"
+            stroke-width="4"
+          />
+
+
+          <!-- MAIN DRIVEWAY -->
+
+          <path
+            d="
+              M226 220
+              H115
+              Q43 220 43 294
+              Q43 330 65 383
+              L337 1036
+              Q345 1057 367 1051
+              L1080 948
+              Q1315 914 1315 720
+              V199
+            "
+            fill="none"
+            stroke="#252923"
+            stroke-width="44"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+          <path
+            d="
+              M226 220
+              H115
+              Q43 220 43 294
+              Q43 330 65 383
+              L337 1036
+              Q345 1057 367 1051
+              L1080 948
+              Q1315 914 1315 720
+              V199
+            "
+            fill="none"
+            stroke="#a3a3a0"
+            stroke-width="39"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+
+
+          <!-- MAIN CAMPUS WALKWAY -->
+
+          <path
+            d="
+              M60 293
+              H1293
+              V710
+              Q1293 850 1190 895
+              L635 1002
+              L355 1028
+              L60 365
+              Z
+            "
+            fill="#dedbd6"
+            stroke="#282d26"
+            stroke-width="2"
+          />
+
+
+          <!-- UPPER ROOMS -->
+
+          <rect
+            x="316"
+            y="110"
+            width="928"
+            height="81"
+            rx="12"
+            fill="#f9efe2"
+            stroke="#171c17"
+            stroke-width="4"
+          />
+
+          <path
+            d="M318 124 H1242"
+            fill="none"
+            stroke="#171c17"
+            stroke-width="3"
+          />
+
+          ${Array.from(
+            { length: 7 },
+            (_, i) => `
+
+              <line
+                x1="${316 + (i + 1) * 116}"
+                y1="124"
+                x2="${316 + (i + 1) * 116}"
+                y2="190"
+                stroke="#171c17"
+                stroke-width="4"
+              />
+
+            `
+          ).join("")}
+
+
+          <!-- UPPER HALLWAY -->
+
+          <path
+            d="
+              M245 202
+              H316
+              V191
+              H1243
+              V213
+              H1293
+              V293
+              H60
+              V278
+              Q60 240 115 240
+              H221
+              Q245 240 245 202
+              Z
+            "
+            fill="#dedbd6"
+            stroke="#252923"
+            stroke-width="2.5"
+          />
+
+          <text
+            x="674"
+            y="266"
+            class="co-map-label"
+            style="font-size:42px"
+          >
+            Hallway
+          </text>
+
+
+          <!-- UPPER LEFT PARKING -->
+
+          <text
+            x="152"
+            y="287"
+            class="co-map-label"
+            style="font-size:34px"
+          >
+            Parking
+          </text>
+
+
+          <!-- HALLWAY DIVIDERS -->
+
+          <path
+            d="
+              M290 293 H407
+              M361 293 V429
+              M407 293 V322
+            "
+            fill="none"
+            stroke="#333830"
+            stroke-width="2"
+          />
+
+
+          <!-- GREEN STRIP BESIDE COURT -->
+
+          <rect
+            x="1246"
+            y="326"
+            width="32"
+            height="195"
+            rx="7"
+            fill="#9bce58"
+            stroke="#34532b"
+            stroke-width="2"
+          />
+
+
+          <!-- GREEN STRIP BESIDE NEW BUILDING -->
+
+          <rect
+            x="1246"
+            y="555"
+            width="32"
+            height="211"
+            rx="7"
+            fill="#9bce58"
+            stroke="#34532b"
+            stroke-width="2"
+          />
+
+
+          <!-- GREEN AREA BETWEEN BUILDINGS -->
+
+          <path
+            d="
+              M486 555
+              H523
+              V752
+              L474 648
+              V568
+              Q474 555 486 555
+              Z
+            "
+            fill="#9bce58"
+            stroke="#34532b"
+            stroke-width="2"
+          />
+
+
+          <!-- LOWER PARKING -->
+
+          <path
+            d="
+              M535 790
+              H1274
+              Q1240 867 1160 898
+              Q1110 919 1030 932
+              L633 1002
+              Z
+            "
+            fill="#dedbd6"
+            stroke="#252923"
+            stroke-width="2.5"
+          />
+
+
+          <!-- UPPER PARKING LINES -->
+
+          ${Array.from(
+            { length: 16 },
+            (_, i) => `
+
+              <line
+                x1="${617 + i * 40}"
+                y1="791"
+                x2="${592 + i * 40}"
+                y2="843"
+                stroke="#292d27"
+                stroke-width="2.5"
+              />
+
+            `
+          ).join("")}
+
+
+          <!-- LOWER PARKING LINES -->
+
+          ${Array.from(
+            { length: 7 },
+            (_, i) => `
+
+              <line
+                x1="${655 + i * 37}"
+                y1="${955 - i * 7}"
+                x2="${681 + i * 37}"
+                y2="${995 - i * 7}"
+                stroke="#292d27"
+                stroke-width="2.5"
+              />
+
+            `
+          ).join("")}
+
+
+          <text
+            x="855"
+            y="896"
+            class="co-map-label"
+            style="font-size:42px"
+          >
+            Parking
+          </text>
+
+
+          <!-- CAMPUS GROUNDS -->
+
+          <g
+            class="co-area co-grounds"
+            data-campus-area="2"
+            tabindex="0"
+            role="button"
+            aria-label="Campus Grounds"
+          >
+
+            <!-- GARDEN -->
+
+            <path
+              class="co-area-shape"
+              d="
+                M418 322
+                H579
+                Q591 322 591 335
+                V524
+                Q591 537 578 537
+                H440
+                Q430 537 423 524
+                L407 500
+                V335
+                Q407 322 418 322
+                Z
+              "
+              fill="#9bce58"
+              stroke="#34532b"
+              stroke-width="2"
+            />
+
+
+            <!-- STAGE: RECTANGULAR -->
+
+            <rect
+              class="co-area-shape"
+              x="592"
+              y="322"
+              width="157"
+              height="200"
+              fill="#f9efe2"
+              stroke="#171c17"
+              stroke-width="5"
+            />
+
+
+            <!-- COURT: CONNECTED TO STAGE -->
+
+            <rect
+              class="co-area-shape"
+              x="749"
+              y="322"
+              width="499"
+              height="200"
+              fill="#f9efe2"
+              stroke="#171c17"
+              stroke-width="5"
+            />
+
+
+            <text
+              x="498"
+              y="433"
+              class="co-map-label"
+              style="font-size:36px"
+            >
+              Garden
+            </text>
+
+            <text
+              x="671"
+              y="433"
+              class="co-map-label"
+              style="font-size:39px"
+            >
+              Stage
+            </text>
+
+            <text
+              x="999"
+              y="433"
+              class="co-map-label"
+              style="font-size:52px"
+            >
+              Court
+            </text>
+
+
+            <!-- ONLY TWO TREES -->
+
+            ${tree(545, 357)}
+            ${tree(545, 504)}
+
+          </g>
+
+
+          <!-- OLD BUILDING -->
+
+          <g
+            class="co-area co-old"
+            data-campus-area="0"
+            tabindex="0"
+            role="button"
+            aria-label="Old Building"
+          >
+
+            <polygon
+              class="co-area-shape"
+              points="
+                65,370
+                301,305
+                625,974
+                354,1028
+              "
+              fill="#f9efe2"
+              stroke="#171c17"
+              stroke-width="5"
+              stroke-linejoin="miter"
+            />
+
+            <text
+              x="331"
+              y="621"
+              class="co-map-label"
+              style="font-size:56px"
+            >
+              <tspan x="331">Old</tspan>
+              <tspan x="331" dy="58">
+                Building
+              </tspan>
+            </text>
+
+          </g>
+
+
+          <!-- NEW BUILDING: PERFECT RECTANGLE -->
+
+          <g
+            class="co-area co-new"
+            data-campus-area="1"
+            tabindex="0"
+            role="button"
+            aria-label="New Building"
+          >
+
+            <rect
+              class="co-area-shape"
+              x="524"
+              y="554"
+              width="724"
+              height="213"
+              rx="0"
+              fill="#f9efe2"
+              stroke="#171c17"
+              stroke-width="5"
+              stroke-linejoin="miter"
+            />
+
+            <text
+              x="886"
+              y="678"
+              class="co-map-label"
+              style="font-size:54px"
+            >
+              New Building
+            </text>
+
+          </g>
+
+
+          <!-- ENTRANCE AND EXITS -->
+
+          ${gate(1309, 200, 180, 70, "Entrance", 90)}
+
+          ${gate(47, 369, 105, 54, "Exit", 90)}
+
+          ${gate(497, 964, 176, 48, "Entrance", -12)}
+
+          ${gate(978, 945, 124, 57, "Exit", -5)}
+
+
+        </svg>
+
+      </div>
+
+    </div>
+
+  `;
+
+
+  /* INTERACTIVE HOVER AND NAVIGATION */
+
+  const areas = panel.querySelectorAll(
+    "[data-campus-area]"
+  );
+
+  areas.forEach(area => {
+
+    const index = area.dataset.campusArea;
+
+    const highlight = () => {
+
+      areas.forEach(item => {
+
+        item.classList.toggle(
+          "co-highlight",
+          item.dataset.campusArea === index
+        );
+
+      });
+
+    };
+
+    const clearHighlight = () => {
+
+      areas.forEach(item => {
+
+        item.classList.remove("co-highlight");
+
+      });
+
+    };
+
+    const openArea = () => {
+
+      currentBuilding = Number(index);
+
+      currentFloor = 0;
+
+      saveMapSelection();
+
+      renderMap();
+
+    };
+
+    area.addEventListener(
+      "mouseenter", highlight
+    );
+
+    area.addEventListener(
+      "mouseleave", clearHighlight
+    );
+
+    area.addEventListener(
+      "focus", highlight
+    );
+
+    area.addEventListener(
+      "blur", clearHighlight
+    );
+
+    area.addEventListener(
+      "click", openArea
+    );
+
+    area.addEventListener(
+      "keydown", event => {
+
+        if (
+          event.key === "Enter" ||
+          event.key === " "
+        ) {
+
+          event.preventDefault();
+
+          openArea();
+
+        }
+
+      }
+    );
+
+  });
+
+}
+
+/* ==================================================
+   REGISTRAR PORTAL
+================================================== */
+
+async function renderRegistrar() {
+
+  if (currentUser?.role !== "Registrar") return;
+
+  try {
+    const res = await fetch("/api/registrations");
+    registrarAccounts = res.ok? await res.json(): [];
+  } catch {
+    registrarAccounts = []
+  }
+
+  const accounts = registrarAccounts;
+
+  const pending = accounts.filter(
+    user => user.status === "Pending"
+  ).length;
+
+  const approved = accounts.filter(
+    user => user.status === "Approved"
+  ).length;
+
+  const declined = accounts.filter(
+    user => user.status === "Declined"
+  ).length;
+
+  const filtered = accounts.filter(
+    user => user.status === registrarTab
+  );
+
+  content.innerHTML = `
+
+    <div class="page-heading">
+      <div>
+        <h1>Registrar Portal</h1>
+        <p>Review and manage campus user accounts.</p>
+      </div>
+    </div>
+
+    <div class="registrar-stats">
+
+      <div class="stat-card">
+        <small>Pending Accounts</small>
+        <strong>${pending}</strong>
+      </div>
+
+      <div class="stat-card">
+        <small>Approved Accounts</small>
+        <strong>${approved}</strong>
+      </div>
+
+      <div class="stat-card">
+        <small>Declined Accounts</small>
+        <strong>${declined}</strong>
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <h2>Account Management</h2>
+
+      <div class="portal-tabs">
+
+        ${["Pending", "Approved", "Declined"]
+          .map(status => `
+
+          <button
+            class="portal-tab
+            ${registrarTab === status ? "active" : ""}"
+            data-registrar-tab="${status}">
+
+            ${status}
+
+          </button>
+
+        `).join("")}
+
+      </div>
+
+      <div class="table-wrap">
+
+        <table class="data-table">
+
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Email Address</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            ${filtered.length === 0 ? `
+
+              <tr>
+                <td colspan="5" class="empty-state">
+                  No ${registrarTab.toLowerCase()} accounts.
+                </td>
+              </tr>
+
+            ` : filtered.map(user => `
+
+              <tr>
+
+                <td>${escapeHTML(user.name)}</td>
+
+                <td>${escapeHTML(user.email)}</td>
+
+                <td>${escapeHTML(user.role || "Unassigned")}</td>
+
+                <td>
+                  <span class="status-pill status-${
+                    user.status === "Declined"
+                      ? "rejected"
+                      : user.status.toLowerCase()
+                  }">
+                    ${user.status}
+                  </span>
+                </td>
+
+                <td>
+
+                  <button
+                    class="small-btn"
+                    data-review="${escapeHTML(user.id)}">
+
+                    ${user.status === "Pending"
+                      ? "Review"
+                      : "View Details"}
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            `).join("")}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  `;
+
+  content.querySelectorAll("[data-registrar-tab]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        registrarTab = button.dataset.registrarTab;
+        renderRegistrar();
+
+      });
+
+    });
+
+  content.querySelectorAll("[data-review]")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        reviewRegisteredAccount(
+          button.dataset.review
+        );
+
+      });
+
+    });
+
+}
+
+function reviewRegisteredAccount(id) {
+
+  if (currentUser?.role !== "Registrar") return;
+
+  const user = registrarAccounts.find(
+    account => account.id === Number(id)
+  );
+
+  if (!user) return;
+
+  if (user.status !== "Pending") {
+
+    modalBody.innerHTML = `
+
+      <h2 id="modalTitle">Account Details</h2>
+
+      ${[
+        ["Name", user.name],
+        ["Email", user.email],
+        ["Status", user.status],
+        ["Role", user.role],
+        ["Program", user.program],
+        ["Year Level", user.yearLevel],
+        ["Section", user.section],
+        ["Department", user.department]
+      ].map(([label, value]) => `
+
+        <div class="detail-line">
+          <strong>${label}:</strong>
+          ${escapeHTML(value || "—")}
+        </div>
+
+      `).join("")}
+
+    `;
+
+    openModal();
+    return;
+
+  }
+
+  modalBody.innerHTML = `
+
+    <h2 id="modalTitle">Verify Account</h2>
+
+    <p class="muted">
+      Verify the user's campus records before approval.
+    </p>
+
+    <div class="detail-line">
+      <strong>Name:</strong>
+      ${escapeHTML(user.name)}
+    </div>
+
+    <div class="detail-line">
+      <strong>Email:</strong>
+      ${escapeHTML(user.email)}
+    </div>
+
+    <form id="registrarReviewForm"
+      class="registrar-form">
+
+      <div class="form-group">
+
+        <label>Assign User Role</label>
+
+        <select id="assignedRole" required>
+          <option value="">Select role</option>
+          <option value="Student">Student</option>
+          <option value="Professor">Professor</option>
+        </select>
+
+      </div>
+
+      <div id="assignedDetails"></div>
+
+      <label class="checkbox">
+
+        <input type="checkbox"
+          id="identityVerified" required>
+
+        <span>
+          I have verified this user's campus records.
+        </span>
+
+      </label>
+
+      <div class="registrar-actions">
+
+        <button type="button"
+          class="btn decline-btn"
+          id="declineAccount">
+          Decline
+        </button>
+
+        <button type="submit"
+          class="btn primary">
+          Accept Account
+        </button>
+
+      </div>
+
+    </form>
+
+  `;
+
+  openModal();
+
+  $("#assignedRole").addEventListener("change", () => {
+
+    const role = $("#assignedRole").value;
+
+    $("#assignedDetails").innerHTML =
+
+      role === "Student" ? `
+
+        <div class="form-group">
+          <label>Program / Course</label>
+          <input id="assignedProgram"
+            placeholder="e.g. BS Computer Science"
+            required>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+
+            <label>Year Level</label>
+
+            <select id="assignedYear" required>
+              <option value="">Select year</option>
+              <option value="1">First Year</option>
+              <option value="2">Second Year</option>
+              <option value="3">Third Year</option>
+              <option value="4">Fourth Year</option>
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label>Section</label>
+
+            <input id="assignedSection"
+              placeholder="e.g. 1" required>
+
+          </div>
+
+        </div>
+
+      ` : role === "Professor" ? `
+
+        <div class="form-group">
+
+          <label>Department</label>
+
+          <input id="assignedDepartment"
+            placeholder="e.g. Computer Studies"
+            required>
+
+        </div>
+
+      ` : "";
+
+  });
+
+  $("#registrarReviewForm")
+    .addEventListener("submit", async event => {
+
+      event.preventDefault();
+
+      const payload = {
+        role: $("#assignedRole").value,
+        program: $("#assignedProgram")?.value.trim() || "",
+        year_level: $("#assignedYear")?.value || "",
+        section: $("#assignedSection")?.value.trim() || "",
+        department: $("#assignedDepartment")?.value.trim() || ""
+      }
+
+      const res = await fetch(`/api/registrations/${user.id}/approve`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Failed to approve accounts.");
+        return;
+      }
+
+      closeModal();
+      renderRegistrar();
+
+    });
+
+  $("#declineAccount").addEventListener("click", async () => {
+
+    if (!confirm("Decline this account registration?")) return;
+    
+    const res = await fetch(`/api/registrations/${user.id}/decline`, {
+      method: "POST"
+    });
+
+    if (!res.ok) {
+      alert("Could not decline this account.")
+      return;
+    }
+
+    closeModal();
+    renderRegistrar();
+
+  });
+
+}
+
+$("#signupLink")?.addEventListener("click", () => {
+
+  modalBody.innerHTML = `
+
+    <h2 id="modalTitle">Create an Account</h2>
+
+    <p class="muted">
+      Your registration will be reviewed by the
+      campus registrar before you can access the system.
+    </p>
+
+    <form id="signupForm" class="registrar-form">
+
+      <div class="form-group">
+        <label>First Name</label>
+        <input id="signupFirstName"
+          placeholder="Enter your first name"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Last Name</label>
+        <input id="signupLastName"
+          placeholder="Enter your last name"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="signupEmail"
+          type="email"
+          placeholder="Enter your email"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input id="signupPassword"
+          type="Password"
+          placeholder="Enter your password"
+          required>
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" required>
+        <span>
+          I agree to submit my information
+          for account verification.
+        </span>
+      </label>
+
+      <p id="signupError" class="error"></p>
+      <button type="submit"
+        class="btn primary full"> Submit Registration
+      </button>
+
+    </form>
+
+  `;
+
+  openModal();
+
+  $("#signupForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const first_name = $("#signupFirstName").value.trim();
+    const last_name = $("#signupLastName").value.trim();
+    const email = $("#signupEmail").value.trim().toLowerCase();
+    const password = $("#signupPassword").value;
+
+    if (!first_name || !last_name) {
+      $("#signupError").textContent =
+        "Please enter both your first and last name.";
+      return;
+    }
+
+    let res, data;
+
+    try {
+      res = await fetch("/api/signup", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ first_name, last_name, email, password})
+      });
+
+      data = await res.json().catch(() => ({}));
+    } catch {
+      $("#signupError").textContent =
+      "Could not reach the server. Please try again.";
+      return;
+    }
+
+    if (!res.ok) {
+      $("#signupError").textContent =
+      data.error || "Could not submit registration.";
+      return;
+    }
+
+    modalBody.innerHTML = `
+
+      <h2 id="modalTitle">Registration Submitted!</h2>
+
+      <div class="notice">
+
+        Your registration is pending verification
+        by the campus registrar.
+
+      </div>
+
+      <button class="btn primary full"
+        id="registrationDone">
+        Back to Sign In
+      </button>
+
+    `;
+
+    $("#registrationDone")
+      .addEventListener("click", closeModal);
+
+  });
+
+});

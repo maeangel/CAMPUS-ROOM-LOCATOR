@@ -1,15 +1,14 @@
 import os
 import sqlite3
 from functools import wraps
-from flask import Flask, render_template, request, flash, redirect, url_for, session
-from werkzeug.security import check_password_hash
+from flask import Flask, render_template, request, flash, redirect, url_for, session, jsonify
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = 'cvsu_bacoor2026'
 
 # Always use the campus.db that sits next to app.py
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "campus.db")
-
 
 def db_connection():
     connection = sqlite3.connect(DB_PATH)
@@ -32,6 +31,14 @@ def role_required(role):
         return wrapper
     return decorator
 
+def registrar_api(view):
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        user = session.get("user")
+        if not user or user["role"] != "Registrar":
+            return jsonify(error="Not an eligible user."), 403
+        return view(*args, **kwargs)
+    return wrapper
 
 @app.after_request
 def no_cache(response):
@@ -76,6 +83,8 @@ def dashboard():
         return redirect(url_for("home"))
     if user["role"] == "Professor":
         return redirect(url_for("professor_page"))
+    elif user["role"] == "Registrar":
+        return redirect(url_for("registrar_page"))
     return redirect(url_for("student_page"))
 
 
@@ -90,12 +99,103 @@ def student_page():
 def professor_page():
     return render_template("professor.html", user=session["user"])
 
+@app.route("/registrar")
+@role_required("Registrar")
+def registrar_page():
+    return render_template("registrar.html", user=session["user"])
+
+@app.route("/api/signup", methods=["POST"])
+def api_signup():
+    data  = request.get_json(silent=True) or {}
+    first_name = (data.get("first_name") or "").strip()
+    last_name = (data.get("last_name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+
+    if not first_name or not last_name or not email or not password:
+        return jsonify(error="All fields are required."), 400
+
+    with db_connection() as cn:
+        exists = cn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone() or \
+        cn.execute("SELECT 1 FROM registrations WHERE email = ?", (email,)).fetchone()
+
+        if exists:
+            return jsonify(error="This account has already been registered."), 409
+        
+        cn.execute("INSERT INTO registrations (first_name, last_name, email, passwords) VALUES (?, ?, ?, ?)",
+                   (first_name, last_name, email, generate_password_hash(password)),
+                   )
+    return jsonify(ok=True)
+
+@app.route("/api/registrations", methods=["GET"])
+@registrar_api
+def api_registrations():
+    with db_connection() as cn:
+        rows = cn.execute("SELECT * FROM registrations").fetchall()
+    return jsonify([{
+        "id": row["registration_id"],
+        "name": f'{row["first_name"]} {row["last_name"]}'.strip(),
+        "email": row["email"],
+        "role": row["roles"],
+        "status": row["status_"]
+    }for row in rows])
+
+@app.route("/api/registrations/<int:registration_id>/approve", methods=["POST"])
+@registrar_api
+def account_approved(registration_id):
+    data = request.get_json(silent=True) or {}
+    role = (data.get("role") or "").strip()
+    program = (data.get("program") or "").strip()
+    year_level = (data.get("year_level") or "").strip()
+    section = (data.get("section") or "").strip()
+    department = (data.get("department") or "").strip()
+    if role not in ("Student", "Professor"):
+        return jsonify(error="Invalid role."), 400
+
+    with db_connection() as cn:
+        reg = cn.execute("SELECT * FROM registrations WHERE registration_id = ? AND status_ = ?", (registration_id, "Pending")).fetchone()
+        if not reg:
+            return jsonify(error="Registration not found."), 404
+        
+        try:
+            if role == "Student":
+                cn.execute(
+                    "INSERT INTO users (first_name, last_name, email, passwords, roles, program, year_level, section) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (reg["first_name"], reg["last_name"], reg["email"], reg["passwords"], "Student", program, year_level, section)
+                )
+            elif role == "Professor":
+                cn.execute(
+                    "INSERT INTO users (first_name, last_name, email, passwords, roles, department) VALUES (?, ?, ?, ?, ?, ?)",
+                    (reg["first_name"], reg["last_name"], reg["email"], reg["passwords"], "Professor", department)
+                )
+        except sqlite3.IntegrityError as e:
+            return jsonify(error=f"Could not create user: {e}"), 409
+
+        if role  == "Student":
+            cn.execute(
+                "UPDATE registrations SET roles = ?, status_ = ? WHERE registration_id = ? AND status_ = ?",
+                ("Student", "Approved", registration_id, "Pending")
+                )
+        elif role == "Professor":
+            cn.execute(
+                "UPDATE registrations SET roles = ?, status_ = ? WHERE registration_id = ? AND status_ = ?",
+                ("Professor", "Approved", registration_id, "Pending")
+                )
+
+    return jsonify(ok=True)
+
+@app.route("/api/registrations/<int:registration_id>/decline", methods=["POST"])
+@registrar_api
+def account_declined(registration_id):
+    with db_connection() as cn:
+        cn.execute("UPDATE registrations SET status_ = ? WHERE registration_id = ? AND status_ = ?", ("Declined", registration_id, "Pending"))
+    return jsonify(ok=True)
+        
 
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("home"))
-
 
 if __name__ == "__main__":
     app.run(debug=True)

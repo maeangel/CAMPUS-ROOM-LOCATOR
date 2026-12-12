@@ -4037,5 +4037,572 @@ button.nb-room.utility:hover {
   border-color: #8EADBF;
 }
 
+/* =========================
+   CAMPUS GROUNDS BLUEPRINT
+========================= */
 
+.cg-blueprint {
+  position: relative;
+  width: 1900px;
+  min-width: 1900px;
+  height: 650px;
+  background: #f8fafc;
+  border: 2px solid #334155;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cg-room {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  box-sizing: border-box;
+  border: 2px solid #334155;
+  background: #dbeafe;
+  color: #1e3a5f;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px;
+  border-radius: 0;
+  font-family: inherit;
+}
+
+button.cg-room {
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+button.cg-room:hover {
+  background: #bfdbfe;
+}
+
+/* Utility rooms and guard posts */
+
+.cg-utility {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+/* Garden */
+
+.cg-garden {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* Court and parking */
+
+.cg-open {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* Entrance and exits */
+
+.cg-exit {
+  background: #f8fafc;
+  border: 2px dashed #64748b;
+  color: #475569;
+}
+
+/* Hallways and pathways */
+
+.cg-pathway {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  padding: 8px;
+}
+
+/* Room availability */
+
+.cg-room.available {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.cg-room.occupied {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* BUILDING BUTTONS - 2x2 LAYOUT */
+
+.building-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.building-option {
+  width: 100%;
+  min-width: 0;
+  padding: 16px 20px;
+}
+
+.building-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.building-option {
+  width: 100%;
+  min-width: 0;
+}
+/* ==================================================
+   CAMPUS OVERVIEW - INTERACTIVE VECTOR MAP
+================================================== */
+
+.campus-overview-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 14px;
+}
+
+
+/* OVERALL CAMPUS LAYOUT */
+
+.campus-overview-layout {
+  display: block;
+
+  width: 100%;
+  min-width: 760px;
+  box-sizing: border-box;
+
+  padding: 16px;
+
+  background: #f8f3e9;
+  border-radius: 14px;
+
+  font-family: inherit;
+}
+
+
+/* LEFT SIDEBAR */
+
+.co-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding-top: 10px;
+}
+
+
+/* CAMPUS MAP HEADING */
+
+.co-heading {
+  background: #154b34;
+  color: white;
+
+  padding: 20px 16px;
+
+  border-radius: 18px 18px 18px 6px;
+  border-bottom: 5px solid #e7c85c;
+}
+
+.co-heading h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+
+  color: white;
+  margin: 0 0 6px;
+}
+
+.co-heading span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+
+/* CAMPUS AREAS AND LEGEND */
+
+.co-menu,
+.co-legend {
+  border: 1px solid #294b36;
+  border-radius: 12px;
+  overflow: hidden;
+
+  background: #f8f3e9;
+}
+
+.co-menu h3,
+.co-legend h3 {
+  margin: 0;
+  padding: 12px 16px;
+
+  background: #154b34;
+  color: white;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+
+/* CATEGORY BUTTONS */
+
+.co-menu-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  padding: 19px 12px;
+
+  background: transparent;
+
+  border: 0;
+  border-bottom: 1px solid #c7cbbd;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+
+  color: #173c29;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.co-menu-button:last-child {
+  border-bottom: 0;
+}
+
+
+/* LEGEND */
+
+.co-legend-content {
+  display: grid;
+  gap: 13px;
+  padding: 16px 12px;
+}
+
+.co-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #23382a;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.co-swatch {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  width: 35px;
+  height: 21px;
+
+  border: 1.5px solid #263e2e;
+  border-radius: 4px;
+}
+
+.co-building {
+  background: #f8efdc;
+}
+
+.co-garden {
+  background: #b4cf86;
+}
+
+.co-walkway {
+  background: #dcd7ce;
+}
+
+.co-road {
+  background: #999d98;
+}
+
+.co-parking {
+  background: #dcd7ce;
+  border-style: dashed;
+}
+
+.co-entrance {
+  background: #154b34;
+  color: white;
+  border-radius: 20px;
+  font-size: 19px;
+}
+
+
+/* SVG CAMPUS MAP */
+
+.co-map {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  overflow: visible;
+
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+
+/* MAP LABELS */
+
+.co-map-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+
+  fill: #103d28;
+
+  text-anchor: middle;
+
+  pointer-events: none;
+}
+
+.co-small-label {
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+
+  fill: #172d21;
+
+  text-anchor: middle;
+
+  pointer-events: none;
+}
+
+
+/* CLICKABLE CAMPUS AREAS */
+
+.co-area {
+  cursor: pointer;
+  outline: none;
+}
+
+.co-area-shape {
+  transition:
+    fill 0.2s ease,
+    stroke 0.2s ease;
+}
+
+
+/* OLD BUILDING - BLUE */
+
+.co-old {
+  --co-hover-fill: #a9cdf5;
+  --co-hover-stroke: #3975b8;
+}
+
+
+/* NEW BUILDING - GOLD */
+
+.co-new {
+  --co-hover-fill: #f5d77d;
+  --co-hover-stroke: #b28a27;
+}
+
+
+/* CAMPUS GROUNDS - GREEN */
+
+.co-grounds {
+  --co-hover-fill: #91cf91;
+  --co-hover-stroke: #39864c;
+}
+
+
+/* MAP HIGHLIGHT */
+
+.co-area.co-highlight .co-area-shape,
+.co-area:focus-visible .co-area-shape {
+
+  fill: var(--co-hover-fill);
+  stroke: var(--co-hover-stroke);
+
+}
+
+
+/* MENU HIGHLIGHT */
+
+.co-menu-button.co-highlight,
+.co-menu-button:focus-visible {
+
+  background: var(--co-hover-fill);
+  color: #173c29;
+
+}
+
+
+/* HORIZONTAL SCROLLBAR */
+
+.campus-overview-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.campus-overview-scroll::-webkit-scrollbar-track {
+  background: #e5ebe1;
+  border-radius: 10px;
+}
+
+.campus-overview-scroll::-webkit-scrollbar-thumb {
+  background: #8ca38b;
+  border-radius: 10px;
+}
+
+.campus-overview-scroll::-webkit-scrollbar-thumb:hover {
+  background: #267447;
+}/* REVISED CAMPUS OVERVIEW */
+
+.campus-overview-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 12px;
+}
+
+.campus-overview-layout {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  box-sizing: border-box;
+  padding: 12px;
+  background: #faf5ed;
+  border-radius: 12px;
+}
+
+.co-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.co-map-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  fill: #103d28;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.co-area {
+  cursor: pointer;
+  outline: none;
+}
+
+.co-area-shape {
+  transition:
+    fill 0.18s ease,
+    stroke 0.18s ease;
+}
+
+/* OLD BUILDING - BLUE */
+
+.co-old {
+  --co-hover-fill: #a9cdf5;
+  --co-hover-stroke: #3975b8;
+}
+
+/* NEW BUILDING - GOLD */
+
+.co-new {
+  --co-hover-fill: #f5d77d;
+  --co-hover-stroke: #b28a27;
+}
+
+/* CAMPUS GROUNDS - GREEN */
+
+.co-grounds {
+  --co-hover-fill: #91cf91;
+  --co-hover-stroke: #39864c;
+}
+
+.co-area.co-highlight .co-area-shape,
+.co-area:focus-visible .co-area-shape {
+  fill: var(--co-hover-fill);
+  stroke: var(--co-hover-stroke);
+}
+
+/* ==================================================
+   REGISTRAR PORTAL
+================================================== */
+
+.signup-prompt {
+  text-align: center;
+  font-size: 13px;
+  margin-top: 22px;
+  color: var(--muted);
+}
+
+.registrar-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.registrar-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+#assignedDetails {
+  display: grid;
+  gap: 15px;
+}
+
+#assignedDetails:empty {
+  display: none;
+}
+
+.registrar-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.registrar-actions button {
+  flex: 1;
+}
+
+.decline-btn {
+  background: #f9dddd;
+  color: #a33232;
+}
+
+.decline-btn:hover {
+  background: #f3c5c5;
+}
+
+.registrar-form .checkbox {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+
+  .registrar-stats {
+    grid-template-columns: 1fr;
+  }
+
+}
 

@@ -26,24 +26,24 @@
   <div class="auth-side">
     <div class="auth-card">
       <div class="auth-brand">
-        <img src="{{ url_for('static', filename='cvsu logo.png') }}" alt="CvSU logo" onerror="this.style.display='none'">
+        <img src="cvsu logo.png" alt="CvSU logo" onerror="this.style.display='none'">
         <div>
           <strong>Campus Room Locator</strong>
           <small>Bacoor City Campus</small>
         </div>
       </div>
 
-      <span class="eyebrow green">STUDENT & FACULTY PORTAL</span>
+      <span class="eyebrow green">CAMPUS PORTAL</span>
       <p class="muted">Sign in to explore your campus.</p>
 
-      <form id="loginForm" action="/login" method="POST">
+      <form id="loginForm" action="/login" method="post">
         <label for="email">Email Address</label>
-        <input id="email" type="email" name="email" required autocomplete="username"
+        <input id="email" name="email" type="email" required autocomplete="username"
           placeholder="Enter your email">
 
         <label for="password">Password</label>
         <div class="password-wrap">
-          <input id="password" type="password" name="password" required
+          <input id="password" name="password" type="password" required
             autocomplete="current-password" placeholder="Enter your password">
           <button id="togglePassword" type="button">Show</button>
         </div>
@@ -62,16 +62,24 @@
           </button>
         </div>
 
-        <p id="loginError" class="error" role="alert">{% for message in get_flashed_messages() %}{{ message }}{% endfor %}</p>
+        <p id="loginError" class="error" role="alert"></p>
         <button type="submit" id="loginButton" class="btn primary full" disabled>
           Sign In →
         </button>
       </form>
 
-      <p class="fineprint">Campus Room Locator</p>
+      <p class="signup-prompt">
+  Don't have an account?
+  <button type="button" class="text-link" id="signupLink">
+    Sign Up
+  </button>
+</p>
+
+<p class="fineprint">Campus Room Locator</p>
     </div>
   </div>
 </section>
+
 
 <!-- SHARED POPUP -->
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true"
