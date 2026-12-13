@@ -1420,7 +1420,7 @@ const hasBlueprint =
   <i class="legend-dot reserved-dot"></i>
   Reserved
 </span>
- 
+        
   <span class="legend-item">
     <i class="legend-dot facilities-dot"></i>
     Facilities
