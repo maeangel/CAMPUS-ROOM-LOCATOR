@@ -1416,6 +1416,11 @@ const hasBlueprint =
     Occupied
   </span>
 
+<span class="legend-item">
+  <i class="legend-dot reserved-dot"></i>
+  Reserved
+</span>
+ 
   <span class="legend-item">
     <i class="legend-dot facilities-dot"></i>
     Facilities
@@ -2977,24 +2982,37 @@ function getAllRooms() {
 
 function isClassroom(buildingName, status) {
   return buildingName !== "CAMPUS GROUNDS" &&
-    (status === "available" || status === "occupied");
+    (
+      status === "available" ||
+      status === "occupied" ||
+      status === "reserved"
+    );
 }
-
 function roomKey(building, floor, number) {
   return `${building}|${floor}|${number}`;
 }
 
 async function loadRoomStatuses() {
 
-  let occupied = new Set();
+  let roomStatuses = new Map();
 
   try {
     const res = await fetch("/api/room-status");
+
     if (!res.ok) return;
+
     const rows = await res.json();
-    occupied = new Set(
-      rows.map(r => roomKey(r.building, r.floor, r.room_number))
-    );
+
+    rows.forEach(room => {
+      const key = roomKey(
+        room.building,
+        room.floor,
+        room.room_number
+      );
+
+      roomStatuses.set(key, room.status || "occupied");
+    });
+
   } catch {
     return;
   }
@@ -3003,11 +3021,19 @@ async function loadRoomStatuses() {
     building.floors.forEach(floor => {
       floor.rooms.forEach(room => {
 
-        if (!isClassroom(building.name, room.status)) return;
+        const key = roomKey(
+          building.name,
+          floor.name,
+          room.number
+        );
 
-        room.status = occupied.has(
-          roomKey(building.name, floor.name, room.number)
-        ) ? "occupied" : "available";
+        const canTrack =
+          isClassroom(building.name, room.status) ||
+          ["CL4", "CL5", "107"].includes(room.number);
+
+        if (!canTrack) return;
+
+        room.status = roomStatuses.get(key) || "available";
 
       });
     });
@@ -3052,7 +3078,11 @@ async function toggleRoom(room) {
     ?.floors.find(f => f.name === room.floor)
     ?.rooms.find(r => r.number === room.number);
 
-  if (target) target.status = makeOccupied ? "occupied" : "available";
+  if (target) {
+  target.status = makeOccupied ? "occupied" : "available";
+}
+
+await loadRoomStatuses();
 
   closeModal();
 

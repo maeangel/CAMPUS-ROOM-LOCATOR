@@ -258,18 +258,52 @@ def api_room_status():
         return jsonify(error="Not logged in."), 401
 
     with db_connection() as cn:
-        rows = cn.execute(
-            "SELECT building, floor, room_number FROM room_availability WHERE is_occupied = 1"
-        ).fetchall()
+        reserved_rooms = get_reserved_rooms(cn)
 
-    return jsonify([
-        {
-            "building": r["building"],
-            "floor": r["floor"],
-            "room_number": r["room_number"]
+        occupied_rooms = cn.execute("""
+            SELECT building, floor, room_number
+            FROM room_availability
+            WHERE is_occupied = 1
+        """).fetchall()
+
+    room_statuses = {}
+
+    for room in reserved_rooms:
+        key = (
+            room["building"],
+            room["floor"],
+            room["room_number"]
+        )
+
+        room_statuses[key] = {
+            "building": room["building"],
+            "floor": room["floor"],
+            "room_number": room["room_number"],
+            "status": "reserved",
+            "subject": room["subject"],
+            "professor_email": room["professor_email"],
+            "start_time": room["start_time"],
+            "end_time": room["end_time"]
         }
-        for r in rows
-    ])
+
+    for room in occupied_rooms:
+        key = (
+            room["building"],
+            room["floor"],
+            room["room_number"]
+        )
+
+        if key in room_statuses:
+            room_statuses[key]["status"] = "occupied"
+        else:
+            room_statuses[key] = {
+                "building": room["building"],
+                "floor": room["floor"],
+                "room_number": room["room_number"],
+                "status": "occupied"
+            }
+
+    return jsonify(list(room_statuses.values()))
 
 
 @app.route("/api/room-status", methods=["POST"])

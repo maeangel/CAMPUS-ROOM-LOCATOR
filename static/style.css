@@ -4813,3 +4813,83 @@ button.cg-room:hover {
     animation: none;
   }
 }
+
+/* ==================================================
+   RESERVED ROOM STATUS
+================================================== */
+
+.reserved-dot {
+  background: #ffe39a;
+  border: 1px solid #d5a13b;
+}
+
+/* Reserved room on the blueprint */
+
+.blueprint-room.reserved {
+  background: #fff1cf;
+  border-color: #d5a13b;
+}
+
+.blueprint-room.reserved:hover {
+  background: #ffe39a;
+  box-shadow: inset 0 0 0 3px #d5a13b;
+}
+
+/* Reserved room tile */
+
+.room-tile.reserved {
+  background: #fff1cf;
+  border-color: #d5a13b;
+}
+
+/* Reserved status in Room Details */
+
+.map-status.reserved {
+  background: #fff1cf;
+  color: #916500;
+}
+
+/* Reserved status in Room Access */
+
+.status-reserved {
+  background: #fff1cf;
+  color: #916500;
+} 
+/* NEW BUILDING ROOM STATUS FIX */
+
+.nb-room.available {
+  background: #dcefd9;
+  border-color: #83b989;
+}
+
+button.nb-room.available:hover {
+  background: #c3dfc1;
+}
+
+.nb-room.reserved {
+  background: #fff1cf;
+  border-color: #d5a13b;
+}
+
+button.nb-room.reserved:hover {
+  background: #ffe39a;
+}
+
+.nb-room.occupied {
+  background: #f4d0cd;
+  border-color: #d85c59;
+  color: #243b2d;
+}
+
+button.nb-room.occupied:hover {
+  background: #edb8b4;
+}
+
+.nb-room.facilities {
+  background: #E8DDF8;
+  border-color: #A78BCE;
+}
+
+button.nb-room.facilities:hover {
+  background: #d7c4ed;
+}
