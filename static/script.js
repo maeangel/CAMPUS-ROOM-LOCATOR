@@ -1937,9 +1937,19 @@ function showRoomDetails(
   if (!room) return;
 
 
-  const canToggle =
-    currentUser?.role === "Professor" &&
-    isClassroom(room.building, room.status);
+const live = liveRoomStatuses.get(
+  roomKey(room.building, room.floor, room.number)
+);
+
+const ownsClass =
+  currentUser?.role === "Professor" &&
+  live?.schedule_id &&
+  live?.professor_email === currentUser.email;
+
+const canToggle =
+  currentUser?.role === "Professor" &&
+  !live?.schedule_id &&
+  isClassroom(room.building, room.status);
 
   modalBody.innerHTML = `
 
@@ -1994,6 +2004,60 @@ function showRoomDetails(
     </p>
 
     ${canToggle ? `
+      ${live?.subject ? `
+
+  <div class="detail-line">
+    <strong>Subject:</strong>
+    ${escapeHTML(live.subject)}
+  </div>
+
+  <div class="detail-line">
+    <strong>Professor:</strong>
+    ${escapeHTML(live.professor_email)}
+  </div>
+
+  <div class="detail-line">
+    <strong>Class Time:</strong>
+    ${formatClassTime(live.start_time)}
+    –
+    ${formatClassTime(live.end_time)}
+  </div>
+
+` : ""}
+
+${ownsClass ? `
+
+  <div class="class-session-actions">
+
+    ${room.status === "reserved" ? `
+
+      <button class="btn primary full"
+        id="startClassBtn">
+        Start Class
+      </button>
+
+      <button class="btn light full"
+        id="cancelClassBtn">
+        Cancel Class
+      </button>
+
+    ` : ""}
+
+    ${room.status === "occupied" ? `
+
+      <button class="btn primary full"
+        id="endClassBtn">
+        End Class
+      </button>
+
+    ` : ""}
+
+    <p class="error" id="classSessionError"></p>
+
+  </div>
+
+` : ""}
+
       <button class="btn primary full" id="roomToggle">
         ${room.status === "occupied"
           ? "Mark as Available"
@@ -2992,52 +3056,80 @@ function roomKey(building, floor, number) {
   return `${building}|${floor}|${number}`;
 }
 
+let liveRoomStatuses = new Map();
+let roomStatusLoading = false;
+
 async function loadRoomStatuses() {
 
-  let roomStatuses = new Map();
+  if (roomStatusLoading) return false;
+
+  roomStatusLoading = true;
 
   try {
-    const res = await fetch("/api/room-status");
 
-    if (!res.ok) return;
+    const res = await fetch("/api/room-status", {
+      cache: "no-store"
+    });
+
+    if (!res.ok) return false;
 
     const rows = await res.json();
 
+    liveRoomStatuses = new Map();
+
     rows.forEach(room => {
+
       const key = roomKey(
         room.building,
         room.floor,
         room.room_number
       );
 
-      roomStatuses.set(key, room.status || "occupied");
+      liveRoomStatuses.set(key, room);
+
     });
 
-  } catch {
-    return;
-  }
+    buildings.forEach(building => {
 
-  buildings.forEach(building => {
-    building.floors.forEach(floor => {
-      floor.rooms.forEach(room => {
+      building.floors.forEach(floor => {
 
-        const key = roomKey(
-          building.name,
-          floor.name,
-          room.number
-        );
+        floor.rooms.forEach(room => {
 
-        const canTrack =
-          isClassroom(building.name, room.status) ||
-          ["CL4", "CL5", "107"].includes(room.number);
+          const key = roomKey(
+            building.name,
+            floor.name,
+            room.number
+          );
 
-        if (!canTrack) return;
+          const canTrack =
+            isClassroom(building.name, room.status) ||
+            ["CL4", "CL5", "107"].includes(room.number);
 
-        room.status = roomStatuses.get(key) || "available";
+          if (!canTrack) return;
+
+          const live = liveRoomStatuses.get(key);
+
+          room.status = live?.status || "available";
+
+        });
 
       });
+
     });
-  });
+
+    return true;
+
+  } catch (error) {
+
+    console.error("Room status update failed:", error);
+    return false;
+
+  } finally {
+
+    roomStatusLoading = false;
+
+  }
+
 }
 
 async function toggleRoom(room) {

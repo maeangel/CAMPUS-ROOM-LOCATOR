@@ -39,7 +39,8 @@ def get_reserved_rooms(cn):
             cs.floor,
             cs.room_number,
             cs.start_time,
-            cs.end_time
+            cs.end_time,
+            COALESCE(sess.status, 'reserved') AS status
         FROM class_schedules cs
 
         LEFT JOIN class_sessions sess
@@ -51,7 +52,7 @@ def get_reserved_rooms(cn):
             AND cs.end_time > ?
             AND (
                 sess.status IS NULL
-                OR sess.status = 'reserved'
+                OR sess.status IN ('reserved', 'occupied')
             )
     """, (
         current_date,
@@ -60,6 +61,7 @@ def get_reserved_rooms(cn):
         current_time
     )).fetchall()
 
+    return [dict(row) for row in rows]
 
     return [dict(row) for row in rows]
 def role_required(role):
@@ -254,57 +256,51 @@ def account_declined(registration_id):
 
 @app.route("/api/room-status", methods=["GET"])
 def api_room_status():
+
     if not session.get("user"):
         return jsonify(error="Not logged in."), 401
 
     with db_connection() as cn:
-        reserved_rooms = get_reserved_rooms(cn)
+        scheduled_rooms = get_reserved_rooms(cn)
 
         occupied_rooms = cn.execute("""
-            SELECT building, floor, room_number
+            SELECT building, floor, room_number,
+                   updated_by
             FROM room_availability
             WHERE is_occupied = 1
         """).fetchall()
 
     room_statuses = {}
 
-    for room in reserved_rooms:
+    for room in scheduled_rooms:
+
         key = (
             room["building"],
             room["floor"],
             room["room_number"]
         )
 
-        room_statuses[key] = {
-            "building": room["building"],
-            "floor": room["floor"],
-            "room_number": room["room_number"],
-            "status": "reserved",
-            "subject": room["subject"],
-            "professor_email": room["professor_email"],
-            "start_time": room["start_time"],
-            "end_time": room["end_time"]
-        }
+        room_statuses[key] = dict(room)
 
     for room in occupied_rooms:
+
         key = (
             room["building"],
             room["floor"],
             room["room_number"]
         )
 
-        if key in room_statuses:
-            room_statuses[key]["status"] = "occupied"
-        else:
+        if key not in room_statuses:
+
             room_statuses[key] = {
                 "building": room["building"],
                 "floor": room["floor"],
                 "room_number": room["room_number"],
-                "status": "occupied"
+                "status": "occupied",
+                "professor_email": room["updated_by"]
             }
 
     return jsonify(list(room_statuses.values()))
-
 
 @app.route("/api/room-status", methods=["POST"])
 @professor_api
@@ -333,6 +329,108 @@ def api_set_room_status():
 
     return jsonify(ok=True)
         
+@app.route("/api/class-session", methods=["POST"])
+@professor_api
+def api_class_session():
+
+    data = request.get_json(silent=True) or {}
+
+    schedule_id = data.get("schedule_id")
+    action = data.get("action")
+
+    if action not in ("start", "end", "cancel"):
+        return jsonify(error="Invalid action."), 400
+
+    now = get_philippine_time()
+
+    today = now.strftime("%Y-%m-%d")
+    current_time = now.strftime("%H:%M")
+    day = (now.weekday() + 1) % 7
+
+    professor_email = session["user"]["email"]
+
+    with db_connection() as cn:
+
+        schedule = cn.execute("""
+            SELECT *
+            FROM class_schedules
+            WHERE schedule_id = ?
+            AND professor_email = ?
+            AND day_of_week = ?
+        """, (
+            schedule_id,
+            professor_email,
+            day
+        )).fetchone()
+
+        if not schedule:
+            return jsonify(
+                error="This class is not assigned to you."
+            ), 403
+
+        if not (
+            schedule["start_time"]
+            <= current_time
+            < schedule["end_time"]
+        ):
+            return jsonify(
+                error="Outside the scheduled class time."
+            ), 400
+
+        existing = cn.execute("""
+            SELECT status
+            FROM class_sessions
+            WHERE schedule_id = ?
+            AND session_date = ?
+        """, (schedule_id, today)).fetchone()
+
+        old_status = (
+            existing["status"]
+            if existing else "reserved"
+        )
+
+        if action == "start" and old_status != "reserved":
+            return jsonify(error="Cannot start this class."), 409
+
+        if action == "end" and old_status != "occupied":
+            return jsonify(error="Class has not started."), 409
+
+        if action == "cancel" and old_status != "reserved":
+            return jsonify(error="Cannot cancel this class."), 409
+
+        new_status = {
+            "start": "occupied",
+            "end": "completed",
+            "cancel": "cancelled"
+        }[action]
+
+        cn.execute("""
+            INSERT INTO class_sessions (
+                schedule_id,
+                session_date,
+                status,
+                started_at,
+                ended_at
+            )
+            VALUES (?, ?, ?, ?, ?)
+
+            ON CONFLICT(schedule_id, session_date)
+            DO UPDATE SET
+                status = excluded.status,
+                started_at = COALESCE(
+                    excluded.started_at,
+                    class_sessions.started_at
+                ),
+                ended_at = excluded.ended_at
+        """, (
+            schedule_id,
+            today,
+            new_status,
+            now.isoformat() if action == "start" else None,
+            now.isoformat() if action != "start" else None
+        ))
+
+    return jsonify(ok=True, status=new_status)
 
 @app.route("/logout")
 def logout():
