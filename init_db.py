@@ -15,14 +15,37 @@ connection.execute("PRAGMA foreign_keys = ON")
 with open(os.path.join(BASE_DIR, "schema.sql"), "r") as file:
     connection.executescript(file.read())
 # Insert Values (first_name, last_name, email, passwords, roles)
-users = [
-    ("Ethan", "Marcelo", "ethan.marcelo.student@gmail.com", generate_password_hash("Marcelo1234"), "Student"),
-    ("Sofia", "Ramirez", "sofia.ramirez.student@gmail.com", generate_password_hash("Ramirez1234"), "Student"),
-    ("Adrian", "Villanueva", "adrian.villanueva.prof@gmail.com", generate_password_hash("Villanueva1234"), "Professor"),
-    ("Camille", "Reyes", "camille.reyes.prof@gmail.com", generate_password_hash("Reyes1234"), "Professor"),
-    ("Nathaniel", "Cruz", "nathaniel.cruz.prof@gmail.com", generate_password_hash("Cruz1234"), "Professor"),
-    ("Mariel", "Torres", "mariel.torres.registrar@gmail.com", generate_password_hash("Torres1234"), "Registrar")
+users = users = [
+    ("John Carlo", "Rodenas", "carlo.rodenas@cvsu.edu",
+     generate_password_hash("Carlo123"), "Student"),
+
+    ("Neil Brian", "Buesas", "neil.buesas@cvsu.edu",
+     generate_password_hash("Neil123"), "Student"),
+
+    ("Precious Anne", "Tablatin", "precious.tablatin@cvsu.edu",
+     generate_password_hash("Precious123"), "Professor"),
+
+    ("Angel Mae", "Purgatorio", "angelmae.purgatorio@cvsu.edu",
+     generate_password_hash("Angel123"), "Professor"),
+
+    ("Almarie", "Crisologo", "almarie.crisologo@cvsu.edu",
+     generate_password_hash("Almarie123"), "Professor"),
+
+    ("Venice", "Gammad", "venice.gammad@cvsu.edu",
+     generate_password_hash("Venice123"), "Registrar")
 ]
+# Remove old pre-registered demo accounts
+connection.execute("""
+    DELETE FROM users
+    WHERE email IN (
+        'ethan.marcelo.student@gmail.com',
+        'sofia.ramirez.student@gmail.com',
+        'adrian.villanueva.prof@gmail.com',
+        'camille.reyes.prof@gmail.com',
+        'nathaniel.cruz.prof@gmail.com',
+        'mariel.torres.registrar@gmail.com'
+    )
+""")
 
 connection.executemany(
     "INSERT OR IGNORE INTO users (first_name, last_name, email, passwords, roles) VALUES (?, ?, ?, ?, ?)", users

@@ -67,6 +67,10 @@ def home():
 def login():
     email = request.form.get("email", '').strip().lower()
     password = request.form.get("password", '')
+    if email.count("@") != 1 or not email.endswith("@cvsu.edu") or not email.split("@")[0]:
+        flash("Please use your official CvSU email.")
+        return redirect(url_for("home"))
+
 
     connection = db_connection()
     user = connection.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
@@ -123,6 +127,9 @@ def api_signup():
 
     if not first_name or not last_name or not email or not password:
         return jsonify(error="All fields are required."), 400
+
+    if email.count("@") != 1 or not email.endswith("@cvsu.edu") or not email.split("@")[0]:
+        return jsonify(error="Please use your official CvSU email (@cvsu.edu)."), 400
 
     with db_connection() as cn:
         exists = cn.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone() or \

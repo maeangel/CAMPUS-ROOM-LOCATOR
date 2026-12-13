@@ -5504,7 +5504,7 @@ $("#signupLink")?.addEventListener("click", () => {
         <label>Email Address</label>
         <input id="signupEmail"
           type="email"
-          placeholder="Enter your email"
+          placeholder="name@cvsu.edu"
           required>
       </div>
 
@@ -5543,6 +5543,11 @@ $("#signupLink")?.addEventListener("click", () => {
     const last_name = $("#signupLastName").value.trim();
     const email = $("#signupEmail").value.trim().toLowerCase();
     const password = $("#signupPassword").value;
+    if (!/^[^@\s]+@cvsu\.edu$/.test(email)) {
+  $("#signupError").textContent =
+    "Please use your official CvSU email (@cvsu.edu).";
+  return;
+}
 
     if (!first_name || !last_name) {
       $("#signupError").textContent =
