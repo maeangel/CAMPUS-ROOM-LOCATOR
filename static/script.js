@@ -17,6 +17,7 @@ let professorTab = "rooms";
 let registrarTab = "Pending";
 let termsAccepted = false;
 let clockInterval = null;
+let upcomingClassInterval = null;
 
 
 /* ==================================================
@@ -661,11 +662,296 @@ function renderPage(page) {
 }
 
 
+
 /* ==================================================
    HOME PAGE
 ================================================== */
+/* ==================================================
+   WEEKLY CLASS SCHEDULE DATA
+================================================== */
+
+const classSchedules = {
+
+  // JOHN CARLO RODENAS - CS
+  "carlo.rodenas@cvsu.edu": [
+
+    [2, "07:00", "09:00", "MATH 3 LEC", "301"],
+    [2, "09:00", "11:00", "COSC 75 LEC", "307"],
+    [2, "13:00", "16:00", "COSC 75 LAB", "CL3"],
+    [2, "16:00", "19:00", "DCIT 26 LAB", "CL1"],
+
+    [4, "07:00", "09:00", "COSC 80 LEC", "302"],
+    [4, "09:00", "11:00", "COSC 101 LEC", "107"],
+    [4, "13:00", "16:00", "COSC 101 LAB", "CL4"],
+    [4, "16:00", "19:00", "COSC 80 LAB", "CL3"],
+
+    [6, "07:00", "09:00", "COSC 85 LEC", "304"],
+    [6, "09:00", "11:00", "DCIT 65 LEC", "303"],
+    [6, "13:00", "15:00", "DCIT 26 LEC", "301"],
+    [6, "17:00", "19:00", "COSC 85 LAB", "CL4"]
+
+  ],
+
+  // NEIL BRIAN BUESAS - IT
+  "neil.buesas@cvsu.edu": [
+
+    [1, "07:00", "09:00", "DCIT 23 LEC", "301"],
+    [1, "13:00", "16:00", "DCIT 23 LAB", "CL1"],
+    [1, "17:00", "19:00", "DCIT 24 LEC", "107"],
+
+    [2, "09:00", "12:00", "DCIT 50 LAB", "CL3"],
+    [2, "15:00", "17:00", "ITEC 50 LEC", "307"],
+
+    [4, "07:00", "09:00", "DCIT 50 LEC", "302"],
+    [4, "13:00", "15:00", "DCIT 24 LEC", "304"],
+    [4, "17:00", "19:00", "DCIT 23 LEC", "301"],
+
+    [5, "09:00", "12:00", "ITEC 50 LAB", "CL4"],
+    [5, "15:00", "17:00", "DCIT 24 LAB", "CL3"],
+    [5, "17:00", "19:00", "DCIT 50 LEC", "302"]
+
+  ],
+
+  // PRECIOUS ANNE TABLATIN - CS PROFESSOR
+  "precious.tablatin@cvsu.edu": [
+
+    [1, "09:00", "11:00", "COSC 70 - 2-1", "301"],
+    [1, "15:00", "17:00", "DCIT 22 - 1-4", "CL1"],
+
+    [4, "07:00", "09:00", "DCIT 22 - 1-1", "CL3"],
+    [4, "13:00", "15:00", "COSC 70 - 2-2", "107"],
+    [4, "17:00", "19:00", "DCIT 22 - 1-1", "302"],
+
+    [5, "09:00", "11:00", "COSC 70 - 3-1", "304"],
+    [5, "15:00", "17:00", "DCIT 22 - 1-5", "CL4"],
+
+    [6, "07:00", "09:00", "DCIT 22 - 1-2", "CL1"],
+    [6, "13:00", "15:00", "DCIT 22 - 1-3", "CL2"]
+
+  ],
+
+  // ALMARIE CRISOLOGO - CS PROFESSOR
+  "almarie.crisologo@cvsu.edu": [
+
+    [1, "09:00", "11:00", "COSC 75 - 3-1", "204"],
+    [1, "15:00", "17:00", "COSC 80 - 3-4", "CL3"],
+
+    [4, "07:00", "09:00", "COSC 80 - 3-1", "203"],
+    [4, "13:00", "15:00", "COSC 75 - 3-3", "CL2"],
+    [4, "17:00", "19:00", "COSC 75 - 3-4", "203"],
+
+    [5, "09:00", "11:00", "COSC 75 - 3-2", "205"],
+    [5, "15:00", "17:00", "COSC 80 - 3-5", "CL4"],
+
+    [6, "09:00", "11:00", "COSC 80 - 3-2", "206"],
+    [6, "13:00", "15:00", "COSC 80 - 3-3", "CL1"]
+
+  ],
+
+  // ANGEL MAE PURGATORIO - IT PROFESSOR
+  "angelmae.purgatorio@cvsu.edu": [
+
+    [2, "07:00", "09:00", "ITEC 50 - 1-1", "304"],
+    [2, "13:00", "15:00", "DCIT 24 - 2-3", "107"],
+    [2, "17:00", "19:00", "ITEC 50 - 1-1", "301"],
+
+    [3, "09:00", "11:00", "DCIT 24 - 2-1", "301"],
+    [3, "15:00", "17:00", "ITEC 50 - 1-4", "302"],
+
+    [4, "07:00", "09:00", "ITEC 50 - 1-2", "CL1"],
+    [4, "13:00", "15:00", "DCIT 24 - 2-4", "CL4"],
+    [4, "17:00", "19:00", "DCIT 24 - 2-1", "304"],
+
+    [5, "09:00", "11:00", "DCIT 24 - 2-2", "CL3"],
+    [5, "15:00", "17:00", "ITEC 50 - 1-5", "CL1"],
+
+    [6, "07:00", "09:00", "ITEC 50 - 1-3", "307"],
+    [6, "13:00", "15:00", "DCIT 24 - 2-5", "302"]
+
+  ]
+
+};
+/* ==================================================
+   GET NEAREST UPCOMING CLASS
+================================================== */
+
+function getUpcomingClass() {
+
+  const email = (currentUser?.email || "").toLowerCase();
+
+  const schedule = classSchedules[email] || [];
+
+  if (!schedule.length) return null;
+
+  const now = new Date();
+
+  const upcoming = [];
+
+  for (let offset = 0; offset <= 7; offset++) {
+
+    const date = new Date(now);
+
+    date.setDate(now.getDate() + offset);
+
+    schedule.forEach(([day, start, end, subject, room]) => {
+
+      if (date.getDay() !== day) return;
+
+      const [hours, minutes] = start.split(":").map(Number);
+
+      const classStart = new Date(date);
+
+      classStart.setHours(hours, minutes, 0, 0);
+
+      if (classStart >= now) {
+
+        upcoming.push({
+          subject,
+          room,
+          start,
+          end,
+          date: classStart
+        });
+
+      }
+
+    });
+
+  }
+
+  upcoming.sort((a, b) => a.date - b.date);
+
+  return upcoming[0] || null;
+
+}
+/* ==================================================
+   UPCOMING CLASS ROOM LOCATION
+================================================== */
+
+function getClassLocation(room) {
+
+  if (room === "107") {
+  return {
+    buildingIndex: 2,
+    floorIndex: 0,
+    buildingName: "CAMPUS GROUNDS",
+    floorName: "Ground Floor",
+    roomId: "107"
+  };
+} 
+
+  const roomAliases = {
+    "CL1": "ROOM 1",
+    "CL2": "ROOM 2",
+    "CL3": "ROOM 3"
+  };
+
+  const roomId = roomAliases[room] || room;
+
+  for (let b = 0; b < buildings.length; b++) {
+
+    for (let f = 0; f < buildings[b].floors.length; f++) {
+
+      const floor = buildings[b].floors[f];
+
+      const matchedRoom = floor.rooms.find(
+        item => item.number === roomId
+      );
+
+      if (matchedRoom) {
+
+        return {
+          buildingIndex: b,
+          floorIndex: f,
+          buildingName: buildings[b].name,
+          floorName: floor.name,
+          roomId: matchedRoom.number
+        };
+
+      }
+
+    }
+
+  }
+
+  return null;
+
+}
+
+/* ==================================================
+   FORMAT CLASS TIME
+================================================== */
+
+function formatClassTime(time) {
+
+  const [hours, minutes] = time.split(":").map(Number);
+
+  const period = hours >= 12 ? "PM" : "AM";
+
+  const hour = hours % 12 || 12;
+
+  return `${hour}:${String(minutes).padStart(2, "0")} ${period}`;
+
+}
+
+/* ==================================================
+   NAVIGATE TO UPCOMING CLASS ROOM
+================================================== */
+
+async function navigateToClassRoom(room) {
+
+  const location = getClassLocation(room);
+
+  if (!location) {
+    alert("Classroom location is not available.");
+    return;
+  }
+
+  currentBuilding = location.buildingIndex;
+  currentFloor = location.floorIndex;
+
+  sessionStorage.setItem("currentPage", "map");
+
+  setActiveNav("map");
+
+  saveMapSelection();
+
+  await loadRoomStatuses();
+
+  renderMap();
+
+  requestAnimationFrame(() => {
+
+    const roomElement = Array.from(
+      content.querySelectorAll("[data-room]")
+    ).find(
+      element => element.dataset.room === location.roomId
+    );
+
+    if (!roomElement) {
+      alert("Classroom is not available on this floor map.");
+      return;
+    }
+
+    roomElement.classList.add("target-classroom");
+
+    roomElement.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+      inline: "center"
+    });
+
+  });
+
+}
 
 function renderHome() {
+
+  if (upcomingClassInterval) {
+    clearInterval(upcomingClassInterval);
+    upcomingClassInterval = null;
+  }
+
    const scheduleImages = {
     "carlo.rodenas@cvsu.edu": "student_cs.png",
     "neil.buesas@cvsu.edu": "student_it.png",
@@ -676,6 +962,12 @@ function renderHome() {
 
   const email = (currentUser?.email || "").toLowerCase();
   const scheduleImage = scheduleImages[email];
+
+  const upcomingClass = getUpcomingClass();
+
+const classLocation = upcomingClass
+  ? getClassLocation(upcomingClass.room)
+  : null;
 
  content.innerHTML = `
 
@@ -703,16 +995,68 @@ function renderHome() {
             <h2>▦ Upcoming Classes</h2>
           </div>
 
-          <div class="upcoming-placeholder">
-            <div class="upcoming-icon">📚</div>
+        ${upcomingClass ? `
 
-            <h3>No Upcoming Classes</h3>
+  <div class="upcoming-class-card">
 
-            <p>
-              Your upcoming classes will appear here
-              once your schedule is available.
-            </p>
-          </div>
+    <span class="upcoming-label">
+      NEXT CLASS
+    </span>
+
+    <h3>
+      ${escapeHTML(upcomingClass.subject)}
+    </h3>
+
+    <div class="upcoming-class-info">
+
+      <p>
+        📅 ${upcomingClass.date.toLocaleDateString(
+          "en-US",
+          {
+            weekday: "long",
+            month: "short",
+            day: "numeric"
+          }
+        )}
+      </p>
+
+      <p>
+        🕒 ${formatClassTime(upcomingClass.start)}
+        – ${formatClassTime(upcomingClass.end)}
+      </p>
+
+      <p>
+        📍 Room ${escapeHTML(upcomingClass.room)}
+      </p>
+
+      <p>
+        🏫 ${classLocation
+          ? escapeHTML(classLocation.buildingName)
+          : "Location to be confirmed"}
+      </p>
+
+      <p>
+        ${classLocation
+          ? escapeHTML(classLocation.floorName)
+          : ""}
+      </p>
+
+    </div>
+
+  </div>
+
+` : `
+
+  <div class="upcoming-placeholder">
+    <div class="upcoming-icon">📚</div>
+    <h3>No Upcoming Classes</h3>
+    <p>
+      Your upcoming classes will appear here
+      once your schedule is available.
+    </p>
+  </div>
+
+`}
 
           <button
             type="button"
@@ -799,16 +1143,40 @@ ${scheduleImage ? `
   `;
 
 
-  // NAVIGATE MAP
-  $("#homeNavigateMap").addEventListener("click", () => {
-    renderPage("map");
-  });
+ // NAVIGATE MAP
+$("#homeNavigateMap").addEventListener("click", () => {
+
+  if (!upcomingClass) return;
+
+  navigateToClassRoom(upcomingClass.room);
+
+});
 
 
   // CAMPUS MAP
   $("#homeCampusMap").addEventListener("click", () => {
     renderPage("map");
   });
+
+  // LIVE UPCOMING CLASS UPDATE
+upcomingClassInterval = setInterval(() => {
+
+  if (sessionStorage.getItem("currentPage") !== "home") {
+    clearInterval(upcomingClassInterval);
+    upcomingClassInterval = null;
+    return;
+  }
+
+  const latestClass = getUpcomingClass();
+
+  if (
+    latestClass?.date.getTime() !==
+    upcomingClass?.date.getTime()
+  ) {
+    renderHome();
+  }
+
+}, 1000);
 
 }
 

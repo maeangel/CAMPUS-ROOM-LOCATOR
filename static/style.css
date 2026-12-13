@@ -4735,3 +4735,81 @@ button.cg-room:hover {
   height: auto;
   border-radius: 10px;
 }
+
+/* ==================================================
+   UPCOMING CLASS CARD
+================================================== */
+
+.upcoming-class-card {
+  background: #f1f7ee;
+  border: 1px solid #dce7da;
+  border-left: 5px solid var(--green);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 15px 0;
+  text-align: left;
+}
+
+.upcoming-label {
+  display: inline-block;
+  background: #dcefd9;
+  color: var(--forest);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.upcoming-class-card h3 {
+  color: var(--forest);
+  font-size: 25px;
+  font-weight: 800;
+  margin: 0 0 15px;
+}
+
+.upcoming-class-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.upcoming-class-info p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.upcoming-class-info p:empty {
+  display: none;
+}
+
+/* ==================================================
+   UPCOMING CLASSROOM HIGHLIGHT
+================================================== */
+
+[data-room].target-classroom {
+  outline: 4px solid #e5a100 !important;
+  outline-offset: -4px;
+  box-shadow: 0 0 15px rgba(229, 161, 0, 0.7) !important;
+  z-index: 8 !important;
+  animation: classroomHighlight 1.5s infinite;
+}
+
+@keyframes classroomHighlight {
+  0%, 100% {
+    outline-color: #e5a100;
+  }
+
+  50% {
+    outline-color: #ffdc60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-room].target-classroom {
+    animation: none;
+  }
+}
