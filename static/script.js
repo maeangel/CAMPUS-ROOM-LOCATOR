@@ -1,5 +1,4 @@
-
- const $ = (selector) => document.querySelector(selector);
+const $ = (selector) => document.querySelector(selector);
 
 const auth = $("#auth");
 const app = $("#app");
@@ -14,6 +13,7 @@ let registrarAccounts = [];
 let currentBuilding = 3;
 let currentFloor = 0;
 let professorTab = "rooms";
+let roomFilter = "All";
 let registrarTab = "Pending";
 let termsAccepted = false;
 let clockInterval = null;
@@ -2174,7 +2174,11 @@ function renderProfessorRooms() {
 
   const panel = $("#professorPanel");
 
-  const rooms = getAllRooms();
+  const filters = ["All", "OLD BUILDING", "NEW BUILDING", "CAMPUS GROUNDS"];
+
+  const rooms = getAllRooms().filter(room =>
+    roomFilter === "All" || room.building === roomFilter
+  );
 
 
   panel.innerHTML = `
@@ -2188,11 +2192,21 @@ function renderProfessorRooms() {
 
     </div>
 
+    <div class="portal-tabs">
+      ${filters.map(name => `
+        <button type="button"
+          class="portal-tab ${roomFilter === name ? "active" : ""}"
+          data-filter="${name}">
+          ${name}
+        </button>
+      `).join("")}
+    </div>
+
     <div class="card">
 
       <div class="card-head">
 
-        <h3>Room Access / Authority</h3>
+        <h3>Room Access / Authority (${rooms.length})</h3>
 
         <span class="status-pill status-approved">
 
@@ -2253,6 +2267,13 @@ function renderProfessorRooms() {
     </div>
 
   `;
+
+  panel.querySelectorAll("[data-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      roomFilter = button.dataset.filter;
+      renderProfessorRooms();
+    });
+  });
 
 }
 
