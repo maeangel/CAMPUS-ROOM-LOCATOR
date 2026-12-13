@@ -242,28 +242,28 @@ const buildings = [
 },
 
 
-  {
+    {
     name: "CAMPUS GROUNDS",
-    description: "campus grounds and open areas",
+    description: "Campus grounds and open areas",
     floors: [
       {
         name: "Ground Floor",
         rooms: [
-          { number: "L-01", name: "Reading Area", status: "available" },
-          { number: "L-02", name: "Library Office", status: "utility" },
-          { number: "L-03", name: "Discussion Room", status: "occupied" }
-        ]
-      },
-
-      {
-        name: "Second Floor",
-        rooms: [
-          { number: "L-201", name: "Study Area", status: "available" },
-          { number: "L-202", name: "Discussion Room", status: "available" }
+          { number: "CG-STORAGE", name: "Storage Room", status: "utility" },
+          { number: "CG-CLINIC", name: "Old Clinic", status: "facilities" },
+          { number: "107", name: "Room 107", status: "available" },
+          { number: "106", name: "Room 106", status: "available" },
+          { number: "105", name: "Room 105", status: "available" },
+          { number: "104", name: "Room 104", status: "available" },
+          { number: "103", name: "Room 103", status: "available" },
+          { number: "102", name: "Room 102", status: "available" },
+          { number: "101", name: "Room 101", status: "available" }
         ]
       }
     ]
   }
+
+
 ];
 
 
@@ -1361,7 +1361,9 @@ function renderBuildingRooms() {
   const panel = $("#buildingDetails");
 
 const hasBlueprint =
-  (currentBuilding === 0 || currentBuilding === 1) &&
+  (currentBuilding === 0 ||
+   currentBuilding === 1 ||
+   currentBuilding === 2) &&
   currentFloor >= 0 &&
   currentFloor <= 4;
     
@@ -1445,9 +1447,11 @@ const hasBlueprint =
 
     </div>
 
- ${hasBlueprint
+${hasBlueprint
   ? (
-      currentBuilding === 1
+      currentBuilding === 2
+        ? renderCampusGroundsInteractivePlan()
+        : currentBuilding === 1
         ? renderNewBuildingBlueprint()
         : currentFloor === 0
         ? renderGroundFloorBlueprint()
@@ -1745,6 +1749,90 @@ function renderGroundFloorBlueprint() {
 /* ==================================================
    DEFAULT ROOM GRID FOR OTHER FLOORS
 ================================================== */
+function renderCampusGroundsInteractivePlan() {
+
+  const rooms = buildings[2].floors[0].rooms;
+
+  return `
+
+    <div class="floor-plan-scroll"
+         tabindex="0"
+         aria-label="Campus grounds map">
+
+      <div class="cg-plan">
+
+        <!-- ROOM ROW -->
+
+        <div class="cg-room-row">
+
+          ${rooms.map(room => `
+
+            <button
+              type="button"
+              class="blueprint-room ${room.status}"
+              data-room="${escapeHTML(room.number)}"
+              aria-label="${escapeHTML(
+                room.name + ' ' + room.status
+              )}">
+
+              <strong>
+                ${escapeHTML(room.name)}
+              </strong>
+
+            </button>
+
+          `).join("")}
+
+        </div>
+
+        <!-- HALLWAY -->
+
+        <div class="cg-hallway">
+          HALLWAY
+        </div>
+
+        <!-- OPEN AREAS -->
+
+        <div class="cg-open-areas">
+
+          <div class="cg-garden">
+            Garden
+          </div>
+
+          <div class="cg-stage">
+            Stage
+          </div>
+
+          <div class="cg-court">
+            Court
+          </div>
+
+        </div>
+
+        <!-- PARKING -->
+
+        <div class="cg-parking">
+          Parking
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="floor-plan-note">
+
+      <span>ⓘ</span>
+
+      <span>
+        Scroll horizontally to explore the campus.
+        <strong>Click a room to see its details.</strong>
+      </span>
+
+    </div>
+
+  `;
+
+}
 
 function renderDefaultFloor(floor) {
 
@@ -3101,9 +3189,13 @@ async function loadRoomStatuses() {
             room.number
           );
 
-          const canTrack =
-            isClassroom(building.name, room.status) ||
-            ["CL4", "CL5", "107"].includes(room.number);
+         const canTrack =
+  isClassroom(building.name, room.status) ||
+  ["CL4", "CL5", "107"].includes(room.number) ||
+  (
+    building.name === "CAMPUS GROUNDS" &&
+    /^10[1-7]$/.test(room.number)
+  );
 
           if (!canTrack) return;
 
