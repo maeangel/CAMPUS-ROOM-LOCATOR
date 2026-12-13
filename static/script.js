@@ -666,13 +666,13 @@ function renderPage(page) {
 ================================================== */
 
 function renderHome() {
-    const scheduleImages = {
-    "carlo.rodenas@cvsu.edu": "student_1_and_2.png",
-    "neil.buesas@cvsu.edu": "student_1_and_2.png",
-    "precious.tablatin@cvsu.edu": "prof_1.png",
-    "almarie.crisologo@cvsu.edu": "prof_2.png",
-    "angelmae.purgatorio@cvsu.edu": "prof_3.png"
-  };
+   const scheduleImages = {
+    "carlo.rodenas@cvsu.edu": "student_cs.png",
+    "neil.buesas@cvsu.edu": "student_it.png",
+    "precious.tablatin@cvsu.edu": "prof_cs_1.png",
+    "almarie.crisologo@cvsu.edu": "prof_cs_2.png",
+    "angelmae.purgatorio@cvsu.edu": "prof_it.png"
+};
 
   const email = (currentUser?.email || "").toLowerCase();
   const scheduleImage = scheduleImages[email];
