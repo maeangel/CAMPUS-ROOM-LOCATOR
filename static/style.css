@@ -59,13 +59,13 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 }
 .auth-visual {
   background-image: linear-gradient(
-    rgba(0,0,0,0.5), 
-    rgba(0,0,0,0.5)
-  ), url('bacoor bg.webp');
+  rgba(0,0,0,0.5),
+  rgba(0,0,0,0.5)
+), url('/static/bacoor_bg.webp');
 
-  background-size: 100%100%;
-  background-position: calc(100% - 1px);
-  background-repeat: no-repeat;
+background-size: cover;
+background-position: right center;
+background-repeat: no-repeat;
 
   color: white;
   display: flex;
@@ -4606,4 +4606,114 @@ button.cg-room:hover {
 
 }
 
+/* ==================================================
+   CAMPUS OVERVIEW - INTERACTIVE VECTOR MAP
+================================================== */
 
+.campus-overview-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 12px;
+}
+
+.campus-overview-layout {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  box-sizing: border-box;
+  padding: 12px;
+  background: #faf5ed;
+  border-radius: 12px;
+  font-family: inherit;
+}
+
+.co-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.co-map-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  fill: #103d28;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.co-small-label {
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  fill: #172d21;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* CLICKABLE CAMPUS AREAS */
+
+.co-area {
+  cursor: pointer;
+  outline: none;
+}
+
+.co-area-shape {
+  transition:
+    fill 0.18s ease,
+    stroke 0.18s ease;
+}
+
+/* OLD BUILDING - BLUE */
+
+.co-old {
+  --co-hover-fill: #a9cdf5;
+  --co-hover-stroke: #3975b8;
+}
+
+/* NEW BUILDING - GOLD */
+
+.co-new {
+  --co-hover-fill: #f5d77d;
+  --co-hover-stroke: #b28a27;
+}
+
+/* CAMPUS GROUNDS - GREEN */
+
+.co-grounds {
+  --co-hover-fill: #91cf91;
+  --co-hover-stroke: #39864c;
+}
+
+/* MAP HIGHLIGHT */
+
+.co-area.co-highlight .co-area-shape,
+.co-area:focus-visible .co-area-shape {
+  fill: var(--co-hover-fill);
+  stroke: var(--co-hover-stroke);
+}
+
+/* HORIZONTAL SCROLLBAR */
+
+.campus-overview-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.campus-overview-scroll::-webkit-scrollbar-track {
+  background: #e5ebe1;
+  border-radius: 10px;
+}
+
+.campus-overview-scroll::-webkit-scrollbar-thumb {
+  background: #8ca38b;
+  border-radius: 10px;
+}
+
+.campus-overview-scroll::-webkit-scrollbar-thumb:hover {
+  background: #267447;
+}

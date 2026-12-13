@@ -11,7 +11,7 @@ let currentUser = null;
 let studentAccounts = [];
 let professorAccounts = [];
 let registrarAccounts = [];
-let currentBuilding = 0;
+let currentBuilding = 3;
 let currentFloor = 0;
 let professorTab = "rooms";
 let registrarTab = "Pending";
@@ -640,8 +640,14 @@ function renderPage(page) {
 
   if (page === "home") renderHome();
 
-  else if (page === "map") loadRoomStatuses().then(renderMap);
+  else if (page === "map") {
+  currentBuilding = 3;
+  currentFloor = 0;
 
+  saveMapSelection();
+
+  loadRoomStatuses().then(renderMap);
+}
   else if (page === "professor") renderProfessor();
 
   else if (page === "registrar") renderRegistrar();
@@ -836,9 +842,9 @@ function renderMap() {
 
 
   currentBuilding = Math.max(
-    0,
-    Math.min(currentBuilding, buildings.length - 1)
-  );
+  0,
+  Math.min(currentBuilding, 3)
+);
 
   content.innerHTML = `
 
@@ -886,24 +892,29 @@ function renderMap() {
 
         <div class="building-list">
 
-          ${buildings.map((building, index) => `
+          ${[
+  { name: "CAMPUS OVERVIEW", index: 3 },
+  { name: "NEW BUILDING", index: 1 },
+  { name: "OLD BUILDING", index: 0 },
+  { name: "CAMPUS GROUNDS", index: 2 }
+].map(building => `
 
-            <button
+  <button
 
-              type="button"
+    type="button"
 
-              class="building-option
-              ${index === currentBuilding ? "active" : ""}"
+    class="building-option
+    ${building.index === currentBuilding ? "active" : ""}"
 
-              data-building="${index}"
+    data-building="${building.index}"
 
-            >
+  >
 
-              🏢 ${escapeHTML(building.name)}
+    ${escapeHTML(building.name)}
 
-            </button>
+  </button>
 
-          `).join("")}
+`).join("")}
 
         </div>
 
@@ -967,6 +978,14 @@ function saveMapSelection() {
 ================================================== */
 
 function renderBuildingRooms() {
+
+  if (currentBuilding === 3) {
+
+    renderCampusOverview();
+
+    return;
+
+  }
 
   const building = buildings[currentBuilding];
 
