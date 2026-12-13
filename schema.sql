@@ -39,3 +39,36 @@ CREATE TABLE IF NOT EXISTS room_availability (
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (building, floor, room_number)
 );
+CREATE TABLE IF NOT EXISTS class_schedules (
+    schedule_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    professor_email TEXT NOT NULL,
+    day_of_week INTEGER NOT NULL
+        CHECK (day_of_week BETWEEN 0 AND 6),
+    start_time TEXT NOT NULL,
+    end_time TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    building TEXT NOT NULL,
+    floor TEXT NOT NULL,
+    room_number TEXT NOT NULL,
+    FOREIGN KEY (professor_email) REFERENCES users(email),
+    CHECK (start_time < end_time),
+    UNIQUE (professor_email, day_of_week, start_time)
+);
+
+CREATE TABLE IF NOT EXISTS class_sessions (
+    session_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    schedule_id INTEGER NOT NULL,
+    session_date TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'reserved'
+        CHECK (status IN (
+            'reserved',
+            'occupied',
+            'completed',
+            'cancelled'
+        )),
+    started_at TEXT,
+    ended_at TEXT,
+    FOREIGN KEY (schedule_id)
+        REFERENCES class_schedules(schedule_id),
+    UNIQUE (schedule_id, session_date)
+);

@@ -1,5 +1,6 @@
 import os
 import sqlite3
+from datetime import datetime, timezone, timedelta
 from functools import wraps
 from flask import Flask, render_template, request, flash, redirect, url_for, session, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -16,7 +17,51 @@ def db_connection():
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
+# Philippine Standard Time
+def get_philippine_time():
+    return datetime.now(
+        timezone(timedelta(hours=8))
+    )
+def get_reserved_rooms(cn):
 
+    now = get_philippine_time()
+
+    day = (now.weekday() + 1) % 7
+    current_time = now.strftime("%H:%M")
+    current_date = now.strftime("%Y-%m-%d")
+
+    rows = cn.execute("""
+        SELECT
+            cs.schedule_id,
+            cs.professor_email,
+            cs.subject,
+            cs.building,
+            cs.floor,
+            cs.room_number,
+            cs.start_time,
+            cs.end_time
+        FROM class_schedules cs
+
+        LEFT JOIN class_sessions sess
+            ON sess.schedule_id = cs.schedule_id
+            AND sess.session_date = ?
+
+        WHERE cs.day_of_week = ?
+            AND cs.start_time <= ?
+            AND cs.end_time > ?
+            AND (
+                sess.status IS NULL
+                OR sess.status = 'reserved'
+            )
+    """, (
+        current_date,
+        day,
+        current_time,
+        current_time
+    )).fetchall()
+
+
+    return [dict(row) for row in rows]
 def role_required(role):
     """Only a logged-in user with this role can open the page."""
     def decorator(view):
