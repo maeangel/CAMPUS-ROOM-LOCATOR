@@ -4717,3 +4717,21 @@ button.cg-room:hover {
 .campus-overview-scroll::-webkit-scrollbar-thumb:hover {
   background: #267447;
 }
+
+/* ==========================================
+   WEEKLY SCHEDULE IMAGE
+========================================== */
+
+.weekly-schedule-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.weekly-schedule-image {
+  display: block;
+  width: 100%;
+  min-width: 750px;
+  height: auto;
+  border-radius: 10px;
+}

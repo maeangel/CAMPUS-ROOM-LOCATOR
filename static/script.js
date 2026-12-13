@@ -666,6 +666,16 @@ function renderPage(page) {
 ================================================== */
 
 function renderHome() {
+    const scheduleImages = {
+    "carlo.rodenas@cvsu.edu": "student_1_and_2.png",
+    "neil.buesas@cvsu.edu": "student_1_and_2.png",
+    "precious.tablatin@cvsu.edu": "prof_1.png",
+    "almarie.crisologo@cvsu.edu": "prof_2.png",
+    "angelmae.purgatorio@cvsu.edu": "prof_3.png"
+  };
+
+  const email = (currentUser?.email || "").toLowerCase();
+  const scheduleImage = scheduleImages[email];
 
  content.innerHTML = `
 
@@ -756,38 +766,31 @@ function renderHome() {
 
           <h2>▦ Schedule</h2>
 
-          <button
-            type="button"
-            class="home-view-schedule"
-            id="homeViewSchedule">
-
-            View Full Schedule →
-
-          </button>
-
         </div>
+            
+${scheduleImage ? `
 
-        <div class="schedule-empty">
+  <div class="weekly-schedule-wrapper">
 
-          <div class="schedule-empty-icon">🗓</div>
+    <img
+      src="/static/schedules/${scheduleImage}"
+      alt="Weekly class schedule"
+      class="weekly-schedule-image"
+    >
 
-          <h3>My Class Schedule</h3>
+  </div>
 
-          <p>
-            Check your class schedule to keep track
-            of your weekly classes and room assignments.
-          </p>
+` : `
 
-          <button
-            type="button"
-            class="home-schedule-btn"
-            id="homeScheduleBtn">
+  <div class="schedule-empty">
 
-            Open My Schedule
+    <h3>No Schedule Available</h3>
 
-          </button>
+    <p>Your class schedule has not been assigned yet.</p>
 
-        </div>
+  </div>
+
+`}
 
       </section>
 
@@ -805,18 +808,6 @@ function renderHome() {
   // CAMPUS MAP
   $("#homeCampusMap").addEventListener("click", () => {
     renderPage("map");
-  });
-
-
-  // VIEW FULL SCHEDULE
-  $("#homeViewSchedule").addEventListener("click", () => {
-    renderPage("schedule");
-  });
-
-
-  // OPEN MY SCHEDULE
-  $("#homeScheduleBtn").addEventListener("click", () => {
-    renderPage("schedule");
   });
 
 }
@@ -2246,29 +2237,56 @@ function renderRequestStatus() {
 /* ==================================================
    MY SCHEDULE
 ================================================== */
-
+ 
 function renderSchedule() {
+
+const scheduleImages = {
+  "carlo.rodenas@cvsu.edu": "student_cs.png",
+  "neil.buesas@cvsu.edu": "student_it.png",
+  "precious.tablatin@cvsu.edu": "prof_cs_1.png",
+  "almarie.crisologo@cvsu.edu": "prof_cs_2.png",
+  "angelmae.purgatorio@cvsu.edu": "prof_it.png"
+};
+
+
+  const email = (currentUser?.email || "").toLowerCase();
+
+  const scheduleImage = scheduleImages[email];
 
   content.innerHTML = `
 
     <h1 class="page-title">My Schedule</h1>
 
-    <p class="page-sub">Your class schedule.</p>
+    <p class="page-sub">
+      Your weekly class schedule.
+    </p>
 
     <div class="card">
 
-      <div class="notice">
+      ${scheduleImage ? `
 
-       Your class schedule is empty
+        <div class="weekly-schedule-wrapper">
 
-      </div>
+          <img
+            src="/static/schedules/${scheduleImage}"
+            alt="Weekly class schedule"
+            class="weekly-schedule-image"
+          >
 
-      <div class="empty-state">
+        </div>
 
-        Your class schedule will appear here once
-        schedule data is added.
+      ` : `
 
-      </div>
+        <div class="notice">
+          Your class schedule is empty
+        </div>
+
+        <div class="empty-state">
+          Your class schedule will appear here once
+          schedule data is added.
+        </div>
+
+      `}
 
     </div>
 
