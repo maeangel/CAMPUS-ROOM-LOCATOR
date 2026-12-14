@@ -10,6 +10,8 @@ let currentUser = null;
 let studentAccounts = [];
 let professorAccounts = [];
 let registrarAccounts = [];
+let requestsData = [];
+let requestTab = "incoming";
 let currentBuilding = 3;
 let currentFloor = 0;
 let professorTab = "rooms";
@@ -264,23 +266,6 @@ const buildings = [
   }
 
 
-];
-
-
-/* ==================================================
-   SAMPLE ROOM REQUESTS
-================================================== */
-
-let roomRequests = [
-  {
-    id: 1,
-    professor: "Professor",
-    from: "GF29",
-    to: "GF23",
-    date: "2026-11-25",
-    reason: "Need a laboratory for the class.",
-    status: "Pending"
-  }
 ];
 
 
@@ -611,6 +596,7 @@ function renderPage(page) {
     "professor",
     "registrar",
     "schedule",
+    "requests",
     "help",
     "profile"
   ];
@@ -633,6 +619,13 @@ function renderPage(page) {
 
     page = "home"
 
+  } else if (
+    page === "requests" &&
+    currentUser.role === "Registrar"
+  ) {
+
+    page = "home";
+
   }
 
   sessionStorage.setItem("currentPage", page);
@@ -654,6 +647,8 @@ function renderPage(page) {
   else if (page === "registrar") renderRegistrar();
 
   else if (page === "schedule") renderSchedule();
+
+  else if (page === "requests") renderRequests();
 
   else if (page === "help") renderHelp();
 
@@ -943,6 +938,375 @@ async function navigateToClassRoom(room) {
 
   });
 
+}
+
+/* ==================================================
+   ROOM REQUESTS
+================================================== */
+
+function requestTabsFor(role) {
+  return role === "Professor"
+    ? [["incoming", "Incoming"], ["new", "New Request"],
+       ["sent", "Sent"], ["history", "History"]]
+    : [["new", "New Request"], ["sent", "Sent"], ["history", "History"]];
+}
+
+function formatStamp(value) {
+  if (!value) return "—";
+  const d = new Date(value.replace(" ", "T") + "Z");
+  return d.toLocaleString("en-US", {
+    month: "short", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit"
+  });
+}
+
+function requestStatusPill(status) {
+  const cls = status === "Declined" ? "rejected" : status.toLowerCase();
+  return `<span class="status-pill status-${cls}">${escapeHTML(status)}</span>`;
+}
+
+function requestsCard(title, note, rows, columns, emptyText) {
+  return `
+    <div class="card">
+      <h3>${title}</h3>
+      <p class="muted">${note}</p>
+      ${rows.length ? `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>${columns.map(c => `<th>${c.label}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  ${columns.map(c => `
+                    <td class="${c.wrap ? "wrap" : ""}">${c.cell(r)}</td>
+                  `).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : `<div class="empty-state">${emptyText}</div>`}
+    </div>
+  `;
+}
+
+function requestColumns() {
+  return {
+    room: {
+      label: "Room",
+      cell: r => `${escapeHTML(r.room_number)} – ${escapeHTML(r.room_name)}<br>
+        <small class="muted">${escapeHTML(r.building)} · ${escapeHTML(r.floor)}</small>`
+    },
+    when: {
+      label: "When",
+      cell: r => `${escapeHTML(r.request_date)}<br>
+        <small class="muted">${formatClassTime(r.start_time)} – ${formatClassTime(r.end_time)}</small>`
+    },
+    reason: {
+      label: "Reason",
+      wrap: true,
+      cell: r => escapeHTML(r.reason)
+    },
+    status: {
+      label: "Status",
+      cell: r => requestStatusPill(r.status)
+    }
+  };
+}
+
+async function renderRequests() {
+
+  if (!currentUser || currentUser.role === "Registrar") return;
+
+  try {
+    const res = await fetch("/api/room-requests");
+    requestsData = res.ok ? await res.json() : [];
+  } catch {
+    requestsData = [];
+  }
+
+  const tabs = requestTabsFor(currentUser.role);
+
+  if (!tabs.some(([key]) => key === requestTab)) {
+    requestTab = tabs[0][0];
+  }
+
+  const waiting = requestsData.filter(
+    r => r.direction === "incoming" && r.status === "Pending"
+  ).length;
+
+  content.innerHTML = `
+
+    <h1 class="page-title">Room Requests</h1>
+
+    <p class="page-sub">
+      Ask a professor if you can use a room, and track the answers.
+    </p>
+
+    <div class="portal-tabs">
+      ${tabs.map(([key, label]) => `
+        <button type="button"
+          class="portal-tab ${requestTab === key ? "active" : ""}"
+          data-request-tab="${key}">
+          ${label}${key === "incoming" && waiting ? ` (${waiting})` : ""}
+        </button>
+      `).join("")}
+    </div>
+
+    <div id="requestsPanel"></div>
+
+  `;
+
+  content.querySelectorAll("[data-request-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      requestTab = button.dataset.requestTab;
+      renderRequests();
+    });
+  });
+
+  if (requestTab === "incoming") renderIncomingRequests();
+  else if (requestTab === "new") renderNewRequestForm();
+  else if (requestTab === "sent") renderSentRequests();
+  else renderRequestHistory();
+}
+
+function renderIncomingRequests() {
+
+  const c = requestColumns();
+
+  const rows = requestsData.filter(
+    r => r.direction === "incoming" && r.status === "Pending"
+  );
+
+  $("#requestsPanel").innerHTML = requestsCard(
+    "Incoming Requests",
+    "Only requests sent to you appear here. Answered requests move to History.",
+    rows,
+    [
+      {
+        label: "From",
+        cell: r => `${escapeHTML(r.requester_name)}<br>
+          <small class="muted">${escapeHTML(r.requester_role)}</small>`
+      },
+      c.room, c.when, c.reason,
+      {
+        label: "Action",
+        cell: r => `
+          <button type="button" class="small-btn success"
+            data-decide="approve" data-id="${r.id}">Approve</button>
+          <button type="button" class="small-btn danger"
+            data-decide="decline" data-id="${r.id}">Decline</button>
+        `
+      }
+    ],
+    "No pending requests."
+  );
+
+  $("#requestsPanel").querySelectorAll("[data-decide]").forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+      const action = button.dataset.decide;
+
+      if (action === "decline" && !confirm("Decline this request?")) return;
+
+      button.disabled = true;
+
+      const res = await fetch(
+        `/api/room-requests/${button.dataset.id}/${action}`,
+        { method: "POST" }
+      );
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Could not update this request.");
+      }
+
+      renderRequests();
+
+    });
+
+  });
+}
+
+function renderSentRequests() {
+
+  const c = requestColumns();
+
+  const rows = requestsData.filter(
+    r => r.direction === "outgoing" && r.status === "Pending"
+  );
+
+  $("#requestsPanel").innerHTML = requestsCard(
+    "Sent Requests",
+    "Requests you sent that are still waiting for an answer.",
+    rows,
+    [
+      { label: "Sent to", cell: r => escapeHTML(r.to_name) },
+      c.room, c.when, c.reason, c.status
+    ],
+    "You have no pending requests."
+  );
+}
+
+function renderRequestHistory() {
+
+  const c = requestColumns();
+
+  const rows = requestsData.filter(r => r.status !== "Pending");
+
+  $("#requestsPanel").innerHTML = requestsCard(
+    "Request History",
+    "Every request that has been approved or declined, sent or received.",
+    rows,
+    [
+      {
+        label: "Type",
+        cell: r => r.direction === "incoming" ? "Received" : "Sent"
+      },
+      {
+        label: "With",
+        cell: r => escapeHTML(
+          r.direction === "incoming" ? r.requester_name : r.to_name
+        )
+      },
+      c.room, c.when, c.reason, c.status,
+      { label: "Answered", cell: r => formatStamp(r.decided_at) }
+    ],
+    "No answered requests yet."
+  );
+}
+
+async function renderNewRequestForm() {
+
+  const panel = $("#requestsPanel");
+
+  let professors = [];
+
+  try {
+    const res = await fetch("/api/professors");
+    professors = res.ok ? await res.json() : [];
+  } catch {
+    professors = [];
+  }
+
+  const rooms = getAllRooms().filter(
+    room => isClassroom(room.building, room.status)
+  );
+
+  const now = new Date();
+  const today =
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}` +
+    `-${String(now.getDate()).padStart(2, "0")}`;
+
+  panel.innerHTML = `
+
+    <div class="card">
+
+      <h3>New Room Request</h3>
+
+      <p class="muted">
+        The request goes only to the professor you choose.
+      </p>
+
+      <form id="newRequestForm" class="form-grid">
+
+        <div class="form-group">
+          <label for="reqProfessor">Send to</label>
+          <select id="reqProfessor" required>
+            <option value="">Select a professor</option>
+            ${professors.map(p => `
+              <option value="${p.id}">${escapeHTML(p.name)}</option>
+            `).join("")}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="reqRoom">Room</label>
+          <select id="reqRoom" required>
+            <option value="">Select a room</option>
+            ${rooms.map(room => `
+              <option value="${escapeHTML(room.key)}">
+                ${escapeHTML(room.number)} – ${escapeHTML(room.name)}
+                – ${escapeHTML(room.building)} – ${escapeHTML(room.floor)}
+              </option>
+            `).join("")}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="reqDate">Date</label>
+          <input type="date" id="reqDate" min="${today}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="reqStart">Start time</label>
+          <input type="time" id="reqStart" required>
+        </div>
+
+        <div class="form-group">
+          <label for="reqEnd">End time</label>
+          <input type="time" id="reqEnd" required>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="reqReason">Reason</label>
+          <textarea id="reqReason" required
+            placeholder="Why do you need this room?"></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <button class="btn primary" type="submit">Send Request →</button>
+        </div>
+
+      </form>
+
+      <p id="newRequestMessage" class="error"></p>
+
+    </div>
+
+  `;
+
+  $("#newRequestForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const room = rooms.find(r => r.key === $("#reqRoom").value);
+    const message = $("#newRequestMessage");
+
+    if (!room) {
+      message.textContent = "Please select a room.";
+      return;
+    }
+
+    const res = await fetch("/api/room-requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to_professor_id: Number($("#reqProfessor").value),
+        building: room.building,
+        floor: room.floor,
+        room_number: room.number,
+        room_name: room.name,
+        request_date: $("#reqDate").value,
+        start_time: $("#reqStart").value,
+        end_time: $("#reqEnd").value,
+        reason: $("#reqReason").value.trim()
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      message.textContent = err.error || "Could not send the request.";
+      return;
+    }
+
+    requestTab = "sent";
+    renderRequests();
+
+  });
 }
 
 function renderHome() {
@@ -2196,91 +2560,40 @@ function renderProfessor() {
   content.innerHTML = `
 
     <div class="section-heading">
-
       <div>
-
         <h1 class="page-title">Professor Portal</h1>
-
         <p class="page-sub">
-
           Manage assigned room access and submit
           room-change requests.
-
         </p>
-
       </div>
-
     </div>
 
     <div class="grid-cards">
-
       <div class="stat-card">
-
         <small>Rooms list</small>
-
         <strong>${countRooms()}</strong>
-
       </div>
 
       <div class="stat-card">
-
         <small>Your requests</small>
-
         <strong>${myRequests.length}</strong>
-
       </div>
 
       <div class="stat-card">
-
         <small>Pending requests</small>
-
         <strong>${pending}</strong>
-
       </div>
-
     </div>
 
     <div class="portal-tabs">
-
       <button
-
         class="portal-tab
         ${professorTab === "rooms" ? "active" : ""}"
-
         data-tab="rooms"
-
       >
-
         Room Access
-
       </button>
-
-      <button
-
-        class="portal-tab
-        ${professorTab === "request" ? "active" : ""}"
-
-        data-tab="request"
-
-      >
-
-        Request Room Change
-
-      </button>
-
-      <button
-
-        class="portal-tab
-        ${professorTab === "status" ? "active" : ""}"
-
-        data-tab="status"
-
-      >
-
-        My Requests
-
-      </button>
-
     </div>
 
     <div id="professorPanel"></div>
@@ -2303,21 +2616,7 @@ function renderProfessor() {
 
 
   if (professorTab === "rooms") {
-
     renderProfessorRooms();
-
-  }
-
-  if (professorTab === "request") {
-
-    renderRequestForm();
-
-  }
-
-  if (professorTab === "status") {
-
-    renderRequestStatus();
-
   }
 
 }
@@ -2433,352 +2732,6 @@ function renderProfessorRooms() {
   });
 
 }
-
-
-/* ==================================================
-   ROOM CHANGE REQUEST FORM
-================================================== */
-
-function renderRequestForm() {
-
-  const allRooms = getAllRooms();
-
-  const roomOptions = allRooms.map(room => `
-
-    <option value="${escapeHTML(room.key)}">
-
-      ${escapeHTML(room.number)} -
-
-      ${escapeHTML(room.name)} -
-
-      ${escapeHTML(room.building)} -
-
-      ${escapeHTML(room.floor)}
-
-    </option>
-
-  `).join("");
-
-
-  $("#professorPanel").innerHTML = `
-
-    <div class="card">
-
-      <h3>Room Change Request Form</h3>
-
-      <p class="muted">
-
-        Complete the form to submit a request for review.
-
-      </p>
-
-      <form id="requestForm" class="form-grid">
-
-        <div class="form-group">
-
-          <label for="requestFrom">Current Room</label>
-
-          <select id="requestFrom" required>
-
-            <option value="">
-
-              Select current room
-
-            </option>
-
-            ${roomOptions}
-
-          </select>
-
-        </div>
-
-
-        <div class="form-group">
-
-          <label for="requestTo">Requested Room</label>
-
-          <select id="requestTo" required>
-
-            <option value="">
-
-              Select requested room
-
-            </option>
-
-            ${roomOptions}
-
-          </select>
-
-        </div>
-
-
-        <div class="form-group">
-
-          <label for="requestDate">Requested Date</label>
-
-          <input type="date" id="requestDate" required>
-
-        </div>
-
-
-        <div class="form-group">
-
-          <label for="requestTime">Requested Time</label>
-
-          <input type="time" id="requestTime" required>
-
-        </div>
-
-
-        <div class="form-group full-width">
-
-          <label for="requestReason">
-
-            Reason for Room Change
-
-          </label>
-
-          <textarea
-
-            id="requestReason"
-
-            required
-
-            placeholder="Explain why you need to change rooms..."
-
-          ></textarea>
-
-        </div>
-
-
-        <div class="form-group full-width">
-
-          <button class="btn primary" type="submit">
-
-            Submit Request →
-
-          </button>
-
-        </div>
-
-      </form>
-
-      <p id="requestMessage" class="error"></p>
-
-    </div>
-
-  `;
-
-
-  $("#requestForm").addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
-    const fromKey = $("#requestFrom").value;
-
-    const toKey = $("#requestTo").value;
-
-    const date = $("#requestDate").value;
-
-    const time = $("#requestTime").value;
-
-    const reason = $("#requestReason").value.trim();
-
-
-    if (fromKey === toKey) {
-
-      $("#requestMessage").textContent =
-
-        "Please select a different requested room.";
-
-      return;
-
-    }
-
-
-    if (!reason) {
-
-      $("#requestMessage").textContent =
-
-        "Please provide a reason for the request.";
-
-      return;
-
-    }
-
-
-    const fromRoom = allRooms.find(
-      room => room.key === fromKey
-    );
-
-    const toRoom = allRooms.find(
-      room => room.key === toKey
-    );
-
-    if (!fromRoom || !toRoom) return;
-
-
-    roomRequests.push({
-
-      id: Date.now(),
-
-      professor: currentUser.name,
-
-      from: `${fromRoom.number} - ${fromRoom.building} - ${fromRoom.floor}`,
-
-      to: `${toRoom.number} - ${toRoom.building} - ${toRoom.floor}`,
-
-      date,
-
-      time,
-
-      reason,
-
-      status: "Pending"
-
-    });
-
-
-    sessionStorage.setItem(
-
-      "roomRequests",
-
-      JSON.stringify(roomRequests)
-
-    );
-
-
-    professorTab = "status";
-
-    renderProfessor();
-
-  });
-
-}
-
-
-/* ==================================================
-   ROOM REQUEST STATUS
-================================================== */
-
-function renderRequestStatus() {
-
-  const myRequests = roomRequests.filter(
-
-    request => request.professor === currentUser.name
-
-  );
-
-
-  $("#professorPanel").innerHTML = `
-
-    <div class="card">
-
-      <h3>My Room Change Requests</h3>
-
-      <p class="muted">
-
-        Track the status of your submitted requests.
-
-      </p>
-
-      ${myRequests.length ? `
-
-        <div class="table-wrap">
-
-          <table class="data-table">
-
-            <thead>
-
-              <tr>
-
-                <th>Current Room</th>
-
-                <th>Requested Room</th>
-
-                <th>Date</th>
-
-                <th>Reason</th>
-
-                <th>Status</th>
-
-              </tr>
-
-            </thead>
-
-            <tbody>
-
-              ${myRequests.map(request => `
-
-                <tr>
-
-                  <td>
-
-                    ${escapeHTML(request.from)}
-
-                  </td>
-
-                  <td>
-
-                    ${escapeHTML(request.to)}
-
-                  </td>
-
-                  <td>
-
-                    ${escapeHTML(request.date)}
-
-                    ${request.time
-                      ? escapeHTML(request.time)
-                      : ""
-                    }
-
-                  </td>
-
-                  <td>
-
-                    ${escapeHTML(request.reason)}
-
-                  </td>
-
-                  <td>
-
-                    <span class="status-pill
-                    ${statusClass(request.status)}">
-
-                      ${escapeHTML(request.status)}
-
-                    </span>
-
-                  </td>
-
-                </tr>
-
-              `).join("")}
-
-            </tbody>
-
-          </table>
-
-        </div>
-
-      ` : `
-
-        <div class="empty-state">
-
-          You have not submitted any room-change
-          requests yet.
-
-        </div>
-
-      `}
-
-    </div>
-
-  `;
-
-}
-
 
 /* ==================================================
    MY SCHEDULE

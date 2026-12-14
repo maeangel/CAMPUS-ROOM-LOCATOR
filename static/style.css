@@ -4814,6 +4814,12 @@ button.cg-room:hover {
   }
 }
 
+.data-table td.wrap {
+  white-space: normal;
+  min-width: 220px;
+  max-width: 340px;
+}
+
 /* ==================================================
    RESERVED ROOM STATUS
 ================================================== */
