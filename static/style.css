@@ -4813,3 +4813,9 @@ button.cg-room:hover {
     animation: none;
   }
 }
+
+.data-table td.wrap {
+  white-space: normal;
+  min-width: 220px;
+  max-width: 340px;
+}

@@ -43,8 +43,20 @@ connection.execute("""
         'adrian.villanueva.prof@gmail.com',
         'camille.reyes.prof@gmail.com',
         'nathaniel.cruz.prof@gmail.com',
-        'mariel.torres.registrar@gmail.com'
+        'mariel.torres.registrar@gmail.com',
+        'paulasmith.student@gmail.com'
     )
+""")
+
+connection.execute("""
+    DELETE FROM registrations
+    WHERE email IN (
+        'paulasmith.student@gmail.com'
+    )
+""")
+
+connection.execute("""
+    DROP TABLE IF EXISTS old_building_rooms
 """)
 
 connection.executemany(

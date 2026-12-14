@@ -11,15 +11,6 @@ CREATE TABLE IF NOT EXISTS users (
     department TEXT DEFAULT "-"
 );
 
-CREATE TABLE IF NOT EXISTS old_building_rooms (
-    room_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    floor INTEGER NOT NULL,
-    room_number TEXT,
-    room_name TEXT NOT NULL,
-    room_status TEXT,
-    room_type TEXT NOT NULL
-);
-
 CREATE TABLE IF NOT EXISTS registrations (
     registration_id INTEGER PRIMARY KEY AUTOINCREMENT,
     first_name TEXT NOT NULL,
@@ -38,4 +29,23 @@ CREATE TABLE IF NOT EXISTS room_availability (
     updated_by TEXT,
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (building, floor, room_number)
+);
+
+CREATE TABLE IF NOT EXISTS room_requests (
+    request_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    requester_email TEXT NOT NULL,
+    requester_name TEXT NOT NULL,
+    to_email TEXT NOT NULL,
+    to_name TEXT NOT NULL,
+    building TEXT NOT NULL,
+    floor TEXT NOT NULL,
+    room_number TEXT NOT NULL,
+    room_name TEXT NOT NULL,
+    request_date TEXT NOT NULL,
+    start_time TEXT NOT NULL,
+    end_time TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    status_ TEXT NOT NULL DEFAULT 'Pending',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    decided_at TEXT
 );

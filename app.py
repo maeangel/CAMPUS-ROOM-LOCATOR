@@ -1,6 +1,7 @@
 import os
 import sqlite3
 from functools import wraps
+from datetime import datetime, date
 from flask import Flask, render_template, request, flash, redirect, url_for, session, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -254,6 +255,140 @@ def api_set_room_status():
 
     return jsonify(ok=True)
         
+@app.route("/api/professors", methods=["GET"])
+@professor_api
+def api_professors():
+    me = session["user"]
+
+    with db_connection() as cn:
+        rows = cn.execute("""
+            SELECT user_id, first_name, last_name FROM users
+            WHERE roles = 'Professor' AND email != ?
+            ORDER BY last_name, first_name""",
+            (me["email"],)
+        ).fetchall()
+
+    return jsonify([
+        {"id": r["user_id"], "name": f'{r["first_name"]} {r["last_name"]}'}
+        for r in rows
+    ])
+
+@app.route("/api/room-requests", methods=["POST"])
+@professor_api
+def api_create_room_request():
+    me = session["user"]
+    data = request.get_json(silent=True) or {}
+    to_id = data.get("to_professor_id")
+    building = (data.get("building") or "").strip()
+    floor = (data.get("floor") or "").strip()
+    room_number = (data.get("room_number") or "").strip()
+    room_name = (data.get("room_name") or "").strip()
+    request_date = (data.get("request_date") or "").strip()
+    start_time = (data.get("start_time") or "").strip()
+    end_time = (data.get("end_time") or "").strip()
+    reason = (data.get("reason") or "").strip()
+
+    if not isinstance(to_id, int) or not all(
+        [building, floor, room_number, room_name,
+         request_date, start_time, end_time, reason]
+    ):
+        return jsonify(error="Please complete every field."), 400
+
+    try:
+        day = datetime.strptime(request_date, "%Y-%m-%d").date()
+        start = datetime.strptime(start_time, "%H:%M")
+        end = datetime.strptime(end_time, "%H:%M")
+    except ValueError:
+        return jsonify(error="Invalid date or time."), 400
+
+    if end <= start:
+        return jsonify(error="End time must be after the start time."), 400
+    if day < date.today():
+        return jsonify(error="The date cannot be in the past."), 400
+
+    with db_connection() as cn:
+        prof = cn.execute("""
+            SELECT first_name, last_name, email FROM users
+            WHERE user_id = ? AND roles = 'Professor'""",
+            (to_id,)
+        ).fetchone()
+
+        if not prof or prof["email"] == me["email"]:
+            return jsonify(error="Please choose another professor."), 400
+
+        cn.execute(
+            """INSERT INTO room_requests
+                   (requester_email, requester_name, to_email, to_name,
+                    building, floor, room_number, room_name,
+                    request_date, start_time, end_time, reason)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (me["email"], me["name"],
+             prof["email"], f'{prof["first_name"]} {prof["last_name"]}',
+             building, floor, room_number, room_name,
+             request_date, start_time, end_time, reason)
+        )
+
+    return jsonify(ok=True)
+
+@app.route("/api/room-requests", methods=["GET"])
+@professor_api
+def api_room_requests():
+    me = session["user"]
+
+    with db_connection() as cn:
+        rows = cn.execute(
+            "SELECT * FROM room_requests "
+            "WHERE requester_email = ? OR to_email = ? "
+            "ORDER BY request_id DESC",
+            (me["email"], me["email"])
+        ).fetchall()
+
+    return jsonify([
+        {
+            "id": r["request_id"],
+            "direction": "outgoing" if r["requester_email"] == me["email"] else "incoming",
+            "requester_name": r["requester_name"],
+            "to_name": r["to_name"],
+            "building": r["building"],
+            "floor": r["floor"],
+            "room_number": r["room_number"],
+            "room_name": r["room_name"],
+            "request_date": r["request_date"],
+            "start_time": r["start_time"],
+            "end_time": r["end_time"],
+            "reason": r["reason"],
+            "status": r["status_"],
+            "created_at": r["created_at"],
+            "decided_at": r["decided_at"],
+        }
+        for r in rows
+    ])
+
+def decide_room_request(request_id, new_status):
+    me = session["user"]
+
+    with db_connection() as cn:
+        cur = cn.execute(
+            "UPDATE room_requests "
+            "SET status_ = ?, decided_at = CURRENT_TIMESTAMP "
+            "WHERE request_id = ? AND to_email = ? AND status_ = 'Pending'",
+            (new_status, request_id, me["email"])
+        )
+        if cur.rowcount == 0:
+            return jsonify(error="Request not found or already answered."), 404
+
+    return jsonify(ok=True)
+
+@app.route("/api/room-requests/<int:request_id>/approve", methods=["POST"])
+@professor_api
+def api_approve_room_request(request_id):
+    return decide_room_request(request_id, "Approved")
+
+
+@app.route("/api/room-requests/<int:request_id>/decline", methods=["POST"])
+@professor_api
+def api_decline_room_request(request_id):
+    return decide_room_request(request_id, "Declined")
 
 @app.route("/logout")
 def logout():
