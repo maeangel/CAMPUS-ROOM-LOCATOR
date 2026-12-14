@@ -2,3 +2,4 @@ venv/
 __pycache__/
 campus.db
 *.bak
+backup_db/

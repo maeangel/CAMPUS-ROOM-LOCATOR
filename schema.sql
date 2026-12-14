@@ -82,3 +82,32 @@ CREATE TABLE IF NOT EXISTS class_sessions (
         REFERENCES class_schedules(schedule_id),
     UNIQUE (schedule_id, session_date)
 );
+CREATE TABLE IF NOT EXISTS room_changes (
+    change_id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    schedule_id INTEGER NOT NULL,
+
+    professor_email TEXT NOT NULL,
+
+    class_date TEXT NOT NULL,
+
+    original_building TEXT NOT NULL,
+    original_floor TEXT NOT NULL,
+    original_room TEXT NOT NULL,
+
+    new_building TEXT NOT NULL,
+    new_floor TEXT NOT NULL,
+    new_room TEXT NOT NULL,
+
+    reason TEXT NOT NULL,
+
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (schedule_id)
+        REFERENCES class_schedules(schedule_id),
+
+    FOREIGN KEY (professor_email)
+        REFERENCES users(email),
+
+    UNIQUE (schedule_id, class_date)
+);  

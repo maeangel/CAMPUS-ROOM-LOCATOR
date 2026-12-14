@@ -566,6 +566,34 @@ def api_class_session():
         ))
 
     return jsonify(ok=True, status=new_status)
+# ==========================================
+# PROFESSOR ASSIGNED CLASSES
+# ==========================================
+
+@app.route("/api/professor/classes", methods=["GET"])
+@professor_api
+def api_professor_classes():
+
+    professor_email = session["user"]["email"]
+
+    with db_connection() as cn:
+
+        rows = cn.execute("""
+            SELECT
+                schedule_id,
+                subject,
+                day_of_week,
+                start_time,
+                end_time,
+                building,
+                floor,
+                room_number
+            FROM class_schedules
+            WHERE professor_email = ?
+            ORDER BY day_of_week, start_time
+        """, (professor_email,)).fetchall()
+
+    return jsonify([dict(row) for row in rows])
 
 @app.route("/logout")
 def logout():

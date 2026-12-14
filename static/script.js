@@ -11,7 +11,7 @@ let studentAccounts = [];
 let professorAccounts = [];
 let registrarAccounts = [];
 let requestsData = [];
-let requestTab = "incoming";
+let requestTab = "rooms";
 let currentBuilding = 3;
 let currentFloor = 0;
 let professorTab = "rooms";
@@ -946,9 +946,14 @@ async function navigateToClassRoom(room) {
 
 function requestTabsFor(role) {
   return role === "Professor"
-    ? [["incoming", "Incoming"], ["new", "New Request"],
-       ["sent", "Sent"], ["history", "History"]]
-    : [["new", "New Request"], ["sent", "Sent"], ["history", "History"]];
+    ? [["rooms", "Room Access"],
+       ["incoming", "Incoming"],
+       ["new", "New Request"],
+       ["sent", "Sent"],
+       ["history", "History"]]
+    : [["new", "New Request"],
+       ["sent", "Sent"],
+       ["history", "History"]];
 }
 
 function formatStamp(value) {
@@ -1059,17 +1064,33 @@ async function renderRequests() {
 
   `;
 
-  content.querySelectorAll("[data-request-tab]").forEach(button => {
+    content.querySelectorAll("[data-request-tab]").forEach(button => {
     button.addEventListener("click", () => {
       requestTab = button.dataset.requestTab;
       renderRequests();
     });
   });
 
-  if (requestTab === "incoming") renderIncomingRequests();
-  else if (requestTab === "new") renderNewRequestForm();
-  else if (requestTab === "sent") renderSentRequests();
-  else renderRequestHistory();
+  if (requestTab === "rooms") {
+    await loadRoomStatuses();
+
+    $("#requestsPanel").innerHTML =
+      '<div id="professorPanel"></div>';
+
+    renderProfessorRooms();
+  }
+  else if (requestTab === "incoming") {
+    renderIncomingRequests();
+  }
+  else if (requestTab === "new") {
+    renderNewRequestForm();
+  }
+  else if (requestTab === "sent") {
+    renderSentRequests();
+  }
+  else {
+    renderRequestHistory();
+  }
 }
 
 function renderIncomingRequests() {
@@ -3442,16 +3463,9 @@ async function restoreSession() {
 
 
   const savedPage =
-
-    sessionStorage.getItem("currentPage") ||
-
-    (
-      currentUser.role === "Professor" ? "professor" :
-      currentUser.role === "Registrar" ? "registrar" :  
-      "home"
-
-    );
-
+  currentUser.role === "Registrar"
+    ? "registrar"
+    : "home";
     await loadRoomStatuses();
 
     renderPage(savedPage);
